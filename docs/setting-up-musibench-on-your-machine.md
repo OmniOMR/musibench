@@ -57,3 +57,8 @@ mkdir datasets
 ```bash
 ln -s ~/musicorpus datasets
 ```
+
+
+## Where results go
+
+Musibench writes its results next to the `datasets` folder, creating the folders when needed: `predictions` (one folder per prediction, together with its metrics and reports) and `comparisons` (one folder per comparison of multiple predictions). See [Prediction folder structure](prediction-folder-structure.md).
