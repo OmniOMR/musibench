@@ -9,7 +9,7 @@ User documentation:
 
 - [Setting up Musibench on your machine](docs/setting-up-musibench-on-your-machine.md)
 - [Performing prediction with local models](docs/performing-prediction-with-local-models.md)
-- Performing prediction with Musibot
+- [Performing prediction with Musibot](docs/performing-prediction-with-musibot.md)
 - Evaluating a prediction
 - Comparing predictions
 

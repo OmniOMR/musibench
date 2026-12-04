@@ -77,7 +77,7 @@ The structure is meant to be browsed when debugging, from the most aggregated to
 - **`model.name`**: Name of the model including its version, e.g. `zeus-ayce-2026-08-03`. Free-form and path-safe; it starts the prediction folder name.
 - **`model.runner`**: `musibot`, `cli`, or `external` (produced outside Musibench; the manifest was written by hand).
 - **`model.command`**: Only for `cli`: the command as given to `musibench predict` (a list of arguments, without the `SAMPLE_DIR...` that Musibench appends), and **`model.batch_size`**: how many samples were passed to one call. See [Performing prediction with local models](performing-prediction-with-local-models.md).
-- **`model.pipeline`**: Only for `musibot`: the `name` and `version` of the Musibot pipeline. The `model.name` defaults to `{pipeline name}-{pipeline version}`.
+- **`model.pipeline`**: Only for `musibot`: the `name` and `version` of the Musibot pipeline. The `model.name` defaults to `{pipeline name}-{pipeline version}`. **`model.musibot_url`**: the deployment it ran on (the API token is never recorded). See [Performing prediction with Musibot](performing-prediction-with-musibot.md).
 - **`subdivision_level`**: `Page`, `Staves`, `Grandstaves` or `Systems`.
 - **`input_files`**: Gold files given to the model, as-is. They are not copied into the prediction.
 - **`output_files`**: Files the model is expected to produce in each sample.
@@ -88,6 +88,8 @@ The structure is meant to be browsed when debugging, from the most aggregated to
 Mirrors the gold dataset: a predicted file for a sample lives at the same relative path as the gold sample folder (`{page}/image.jpg` → `pages/{page}/transcription.musicxml`; `{page}/Staves/2/image.jpg` → `pages/{page}/Staves/2/transcription.musicxml`). Only output files are stored here, never inputs.
 
 Files that Musicorpus does not define (such as `transcription.lmx`) are allowed.
+
+The folder may also hold **intermediate outputs at other subdivision levels**, e.g. the staff crops and staff transcriptions that a page-level pipeline produced on its way to the page-level result (`pages/{page}/Staves/3/transcription.musicxml` in a `Page`-level prediction). They are kept for inspection only. Evaluation reads only files at the prediction's `subdivision_level`, and these subdivisions are named by the model, so they need not correspond to the gold subdivisions of the same name.
 
 A sample that should have been predicted (see *Sample* in [Domain model](domain-model.md)) but has no folder or misses an output file is a **failed** sample for that file. Musibench determines the samples from gold, not from this folder, so skipping a sample can never improve a score.
 

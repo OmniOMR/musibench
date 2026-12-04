@@ -93,7 +93,7 @@ Everything after `--` is your command. Musibench goes through all staves of the 
 adapters/zeus.sh /tmp/musibench-xyz/{page}/Staves/2 /tmp/musibench-xyz/{page}/Staves/4 ...
 ```
 
-The sample folders are temporary and hold **copies** of the gold input files, so your model can neither read the gold transcriptions nor accidentally write into the dataset. After the call, Musibench moves everything your model wrote into the prediction folder.
+The sample folders are temporary and hold **copies** of the gold input files, so your model can neither read the gold transcriptions nor accidentally write into the dataset. After the call, Musibench moves everything your model wrote into the prediction folder. That includes subfolders: a page-level model may write its intermediate staff-level results into e.g. `Staves/3/` of the sample folder, and they are kept for inspection, but not evaluated (see [Prediction folder structure](prediction-folder-structure.md#pages)).
 
 When it finishes, it prints a summary:
 
@@ -147,7 +147,7 @@ The options, including the command, are recorded in the prediction's `prediction
 
 ## When something goes wrong
 
-**Many samples miss an output, and there are unexpected files** — the summary warns about files your command wrote that you did not declare with `--output`. That is usually a naming problem: e.g. a script that forgot to rename `image.musicxml` to `transcription.musicxml`. Look into one sample folder in the prediction's `pages/`.
+**Many samples miss an output, and there are unexpected files** — the summary warns about files your command wrote next to the inputs that you did not declare with `--output` (files in subfolders are intermediate outputs and do not trigger it). That is usually a naming problem: e.g. a script that forgot to rename `image.musicxml` to `transcription.musicxml`. Look into one sample folder in the prediction's `pages/`.
 
 **Every sample fails** — run your script by hand on one sample to see the error:
 

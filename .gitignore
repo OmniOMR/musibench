@@ -8,6 +8,9 @@
 /predictions
 /comparisons
 
+# Musibot URL and API token (see .env.example)
+.env
+
 ##########
 # Python #
 ##########
