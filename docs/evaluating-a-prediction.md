@@ -1,0 +1,112 @@
+# Evaluating a prediction
+
+This guide shows how to compute metrics for a *Prediction* and read the report. It assumes you already have a prediction in your `predictions` folder, made with a [local model](performing-prediction-with-local-models.md), with [Musibot](performing-prediction-with-musibot.md), or [by yourself](performing-prediction-with-local-models.md#predictions-produced-without-musibench).
+
+
+## Evaluate
+
+```bash
+musibench evaluate predictions/zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-135851
+```
+
+That's all. Musibench looks at which files the model produced (the outputs listed in the prediction's `prediction.json`), picks all metrics that can evaluate them against the gold data of the dataset, computes them and prints the results:
+
+```
+Evaluated zeus-ayce-2026-08-03 on UFAL.OmniOMR (test split, Staves level, 260 samples)
+
+omr-ned     gold transcription.musicxml  vs. predicted transcription.musicxml
+            omr-ned 14.2 %   notes 9.1 %   context 20.1 %   lyrics 35.0 %
+tedn        gold transcription.musicxml  vs. predicted transcription.musicxml
+            tedn 12.8 %
+ser-lmx     gold transcription.musicxml  vs. predicted transcription.lmx           (introspection)
+            ser 6.4 %
+failures    transcription.musicxml 3 (1.2 %)   transcription.lmx 0 (0.0 %)
+time        total 31 min   7.2 s per sample   (260 of 260 samples timed)
+
+Report: predictions/zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-135851/reports/report.html
+```
+
+These are the dataset-level numbers, **micro-averaged**: for SER, all edits in all samples divided by all gold tokens in all samples, not an average of per-sample percentages. So a long staff weighs more than a short one. Samples the model failed on count as a 100% error (see [Metrics API](metrics-api.md#failures)).
+
+*Introspection* metrics, such as SER on LMX tokens, are meant for developing your own model, not for comparing it with others (another model may use a different tokenization). They are computed and reported, but marked as such.
+
+
+## Read the report
+
+Open `reports/report.html` in the prediction folder in your browser. It goes from the most aggregated to the most detailed:
+
+1. **Summary** — the numbers above, plus how many samples failed and how many had no gold data for a metric.
+2. **Distributions** — for each metric, the median, the 10th and 90th percentile, the minimum and maximum over the per-sample values, and a histogram. The dataset-level number is micro-averaged, while these are per sample, so the median can differ noticeably from it.
+3. **Pages** — every page with its values, worst first. For a staff-level prediction, a page's value is aggregated over its staves (micro-averaged again), and clicking the page lists its staves.
+4. **Samples to look at** — the best, the median and the worst samples, each with its image, the gold and the predicted transcription rendered side by side, and what the metric found wrong (e.g. which notes were edited).
+5. **Metric-specific analyses** — e.g. for SER, which tokens are most often involved in edits.
+6. **Failures** — the samples with a missing or unparseable output, with the error the model reported (from `execution.json`).
+
+Every sample in the report links to its folder in the prediction's `pages/`, so when something looks odd, you can open the predicted files themselves.
+
+The values of every sample are also stored in the prediction's `metrics/` folder, in a form meant to be read by programs, if you want to do your own analysis (see [Prediction folder structure](prediction-folder-structure.md#metrics)).
+
+
+## Choose the metrics yourself
+
+To see which metrics there are:
+
+```bash
+musibench metrics
+```
+
+```
+METRIC            KIND           GOLD FILES                             PREDICTED FILES
+omr-ned           comparison     transcription.{musicxml,mei,krn}       transcription.{musicxml,mei,krn}
+tedn              comparison     transcription.musicxml                 transcription.musicxml
+mtn               comparison     transcription.musicxml                 transcription.musicxml
+ser-lmx           introspection  transcription.musicxml                 transcription.lmx
+map-layout        comparison     layout.json                            layout.json
+map-coco-objects  comparison     coco-object-detection.json             coco-object-detection.json
+```
+
+Then name them with `--metric` (repeatable). Only these are computed, in addition to *failures* and *time*, which are always computed:
+
+```bash
+musibench evaluate predictions/... --metric omr-ned
+```
+
+A metric compares one gold file with one predicted file. Usually there is an obvious choice (the same file on both sides), and Musibench takes it. When there is not, give the files after colons, as `metric:gold-file:predicted-file`. For example, to compare predicted MusicXML with gold MEI:
+
+```bash
+musibench evaluate predictions/... --metric omr-ned:transcription.mei:transcription.musicxml
+```
+
+The same metric can be used several times with different files. Each combination is reported separately.
+
+
+## Evaluating again
+
+Evaluation is incremental. Running `musibench evaluate` again computes only what is missing:
+
+- metrics you have not computed for this prediction yet (so you can add a metric later without waiting for the others again),
+- metrics whose implementation changed since (a new Musibench version may fix a metric; old values are never silently mixed with new ones),
+- everything, if the prediction itself changed (e.g. you resumed an interrupted prediction).
+
+The report is then rebuilt from all metrics computed so far. Use `--recompute` to compute everything from scratch anyway.
+
+
+## Options
+
+| Option | Meaning |
+| --- | --- |
+| `--metric` | Metric to compute, as `metric`, `metric:gold-file` or `metric:gold-file:predicted-file`. Repeatable. Default: all metrics that apply. |
+| `--recompute` | Compute everything again, even what is already up to date. |
+| `--jobs` | How many samples are evaluated in parallel. Default: the number of CPU cores. Some metrics are slow (OMR-NED can take seconds per page), so this matters on large datasets. |
+
+
+## When something goes wrong
+
+**The dataset version does not match** — the prediction records the version of the dataset it was made on. If your `datasets` folder now holds a different major version, the samples may differ and Musibench refuses to evaluate. Use the dataset version the prediction was made with, or predict again. A different minor version (fixed annotations) only produces a warning.
+
+**Many samples were skipped for missing gold data** — not every dataset has every file. A dataset that has MusicXML for staves may lack MEI, or have layout only for some pages. Check which files the dataset provides in its `README.md`, and choose a different gold file with `metric:gold-file`.
+
+**A metric says the prediction cannot be parsed** — that sample counts as a failure. Open the predicted file in `pages/` (the report links to it); often it is a model output that is valid text but invalid notation.
+
+
+Next, compare your model with others (TODO: link the "Comparing predictions" guide once written).

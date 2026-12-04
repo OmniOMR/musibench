@@ -103,7 +103,7 @@ Predicted 260 samples of UFAL.OmniOMR (test split, Staves level) in 9 calls, 2 m
     3 missing transcription.musicxml
 ```
 
-That's it. The prediction is ready to be evaluated (TODO: link the "Evaluating a prediction" guide once written).
+That's it. The prediction is ready to be [evaluated](evaluating-a-prediction.md).
 
 
 ## What Musibench records for you

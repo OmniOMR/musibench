@@ -63,7 +63,7 @@ Predicted 20 samples of UFAL.OmniOMR (test split, Page level) with mzk-page@2 in
    1 failed: No staves found in the image
 ```
 
-The prediction is written to `predictions/mzk-page-2__UFAL.OmniOMR__Page__2026-12-04-135851/` and is ready to be evaluated (TODO: link the "Evaluating a prediction" guide once written).
+The prediction is written to `predictions/mzk-page-2__UFAL.OmniOMR__Page__2026-12-04-135851/` and is ready to be [evaluated](evaluating-a-prediction.md).
 
 A staff-level pipeline works the same way. Each staff is a sample, sent to Musibot on its own:
 

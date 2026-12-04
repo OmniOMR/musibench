@@ -118,4 +118,4 @@ TODO: Specify. The intent: one subfolder per *MetricBinding* (e.g. `omr-ned__tra
 
 ### `reports/`
 
-TODO: Specify. Human-readable compilations of `metrics/` (HTML, PDF).
+Human-readable compilations of `metrics/`, rebuilt after every evaluation. The main one is `report.html`; see [Evaluating a prediction](evaluating-a-prediction.md#read-the-report) for what it contains. TODO: specify the remaining files (assets, PDF export).

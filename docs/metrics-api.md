@@ -62,9 +62,9 @@ A sample can be predicted (it has the input files), yet lack the gold file of a 
 
 ## Planned metrics
 
-- **OMR-NED** — via [`musicdiff`](https://github.com/gregchapman-dev/musicdiff), with the notes/context/lyrics sub-variants defined in the [CollabScore paper](https://hal.science/hal-05545419v1/file/ICDAR_2026_Collabscore-3.pdf) (page 13), implemented in https://github.com/collabscore/dataset. Comparison metric.
-- **TEDn** — tree edit distance on MusicXML by Hajič et al., implemented in https://github.com/ufal/olimpic-icdar24. Comparison metric.
-- **MTN metric** — Music Tree Notation metric by Torras et al. (https://arxiv.org/pdf/2312.12908, https://github.com/CVC-DAG/comref-converter). Comparison metric.
-- **SER for LMX** — gold `transcription.musicxml` is linearized to LMX inside the metric and compared against the predicted `transcription.lmx`. Introspection metric. The LMX version used for the gold linearization is pinned in the metric's implementation version; it must match the LMX version the model was trained with, otherwise the values are meaningless.
-- **mAP50 / mAP50-95 for layout** (`layout.json`) and **for objects** (`coco-object-detection.json`). Comparison metrics.
-- **failures**, **time** — pseudo-metrics, always computed.
+- **OMR-NED** (`omr-ned`) — via [`musicdiff`](https://github.com/gregchapman-dev/musicdiff), with the notes/context/lyrics sub-variants defined in the [CollabScore paper](https://hal.science/hal-05545419v1/file/ICDAR_2026_Collabscore-3.pdf) (page 13), implemented in https://github.com/collabscore/dataset. Comparison metric.
+- **TEDn** (`tedn`) — tree edit distance on MusicXML by Hajič et al., implemented in https://github.com/ufal/olimpic-icdar24. Comparison metric.
+- **MTN metric** (`mtn`) — Music Tree Notation metric by Torras et al. (https://arxiv.org/pdf/2312.12908, https://github.com/CVC-DAG/comref-converter). Comparison metric.
+- **SER for LMX** (`ser-lmx`) — gold `transcription.musicxml` is linearized to LMX inside the metric and compared against the predicted `transcription.lmx`. Introspection metric. The LMX version used for the gold linearization is pinned in the metric's implementation version; it must match the LMX version the model was trained with, otherwise the values are meaningless.
+- **mAP50 / mAP50-95 for layout** (`map-layout`, on `layout.json`) and **for objects** (`map-coco-objects`, on `coco-object-detection.json`). Comparison metrics.
+- **failures** (`failures`), **time** (`time`) — pseudo-metrics, always computed.
