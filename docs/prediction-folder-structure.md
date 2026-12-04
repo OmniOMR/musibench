@@ -12,18 +12,23 @@ musibench/
 ├── datasets/                   (gold Musicorpus datasets, set up by you)
 │   ├── UFAL.OmniOMR/
 │   └── ...
+├── adapters/                   (your scripts wrapping local models, see below)
+│   ├── zeus.sh
+│   └── ...
 ├── predictions/                (one folder per Prediction)
-│   ├── my-zeus-snapshot__UFAL.OmniOMR__Staves__2026-12-04-135851/
+│   ├── zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-135851/
 │   └── ...
 └── comparisons/                (one folder per Comparison)
     └── ...
 ```
 
+The `adapters` folder holds the scripts that adapt your local models to Musibench (see [Performing prediction with local models](performing-prediction-with-local-models.md)). Musibench only runs them when you name them in a command. `datasets`, `adapters`, `predictions` and `comparisons` are all git-ignored, so a clone of the Musibench repository can be used as a workspace without committing any of them.
+
 
 ## One prediction
 
 ```
-my-zeus-snapshot__UFAL.OmniOMR__Staves__2026-12-04-135851/
+zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-135851/
 ├── prediction.json             (manifest: model, dataset, split, level, files)
 ├── pages/                      (predicted data, Musicorpus-shaped)
 │   ├── {page name}/
@@ -49,9 +54,10 @@ The structure is meant to be browsed when debugging, from the most aggregated to
 {
     "musibench_version": "0.1.0",
     "model": {
-        "name": "my-zeus-snapshot",
-        "version": "2026-08-03-192253-e440",
-        "runner": "musibot"
+        "name": "zeus-ayce-2026-08-03",
+        "runner": "cli",
+        "command": ["adapters/zeus.sh"],
+        "batch_size": 32
     },
     "dataset": {
         "name": "UFAL.OmniOMR",
@@ -68,7 +74,10 @@ The structure is meant to be browsed when debugging, from the most aggregated to
 }
 ```
 
+- **`model.name`**: Name of the model including its version, e.g. `zeus-ayce-2026-08-03`. Free-form and path-safe; it starts the prediction folder name.
 - **`model.runner`**: `musibot`, `cli`, or `external` (produced outside Musibench; the manifest was written by hand).
+- **`model.command`**: Only for `cli`: the command as given to `musibench predict` (a list of arguments, without the `SAMPLE_DIR...` that Musibench appends), and **`model.batch_size`**: how many samples were passed to one call. See [Performing prediction with local models](performing-prediction-with-local-models.md).
+- **`model.pipeline`**: Only for `musibot`: the `name` and `version` of the Musibot pipeline. The `model.name` defaults to `{pipeline name}-{pipeline version}`.
 - **`subdivision_level`**: `Page`, `Staves`, `Grandstaves` or `Systems`.
 - **`input_files`**: Gold files given to the model, as-is. They are not copied into the prediction.
 - **`output_files`**: Files the model is expected to produce in each sample.
@@ -94,8 +103,8 @@ Optional, one per predicted sample, placed in the sample folder next to the pred
 }
 ```
 
-- **`seconds`**: Wall-clock time spent processing this sample. Omitted or `null` if unknown — which is not the same as `0`. The Musibot adapter fills it in automatically; for CLI and external models, the model (or your script) must write it.
-- **`error`**: Human-readable error message if the model failed on this sample, otherwise `null`. Shown in reports, never used for scoring.
+- **`seconds`**: Wall-clock time spent processing this sample. Omitted or `null` if unknown — which is not the same as `0`. For `cli` and `musibot` runners, Musibench fills it in automatically (for `cli`, it is the duration of the whole call, including model start-up, divided by the number of samples in the call). For `external` predictions, your script must write it if you want the *time* metric.
+- **`error`**: Human-readable error message if the model failed on this sample, otherwise `null`. For `cli`, Musibench fills in the exit code and the end of the command's error output. Shown in reports, never used for scoring.
 
 This file is a Musibench convention, not a part of the Musicorpus specification: it describes one run of a model, not the data.
 

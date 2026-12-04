@@ -76,13 +76,13 @@ classDiagram
 
 ## Prediction
 
-**Model** is an OMR system capable of reading music notation (or some aspect of it). For the purposes of Musibench, it does not matter if it is a single neural network, a pipeline of many, or a designed and programmed computer-vision system. We call it all a *Model*. It is identified by a name and a version (for Musibot models, the pipeline name and version). It is a black box that is run **once per *Sample***: it receives some files of the gold sample folder, as-is, and writes new files into the same sample-relative paths (say `image.jpg` → `transcription.musicxml`). A *Model* never crosses subdivision levels (see [Who are the users](who-are-the-users.md#observations)). A model may be deployed locally (run via its CLI) or remotely at Musibot (run via the built-in Musibot adapter).
+**Model** is an OMR system capable of reading music notation (or some aspect of it). For the purposes of Musibench, it does not matter if it is a single neural network, a pipeline of many, or a designed and programmed computer-vision system. We call it all a *Model*. It is identified by a single name that includes its version, e.g. `zeus-ayce-2026-08-03` (for Musibot models, derived from the pipeline name and version). It is a black box that is run **once per *Sample***: it receives some files of the gold sample folder, as-is, and writes new files into the same sample-relative paths (say `image.jpg` → `transcription.musicxml`). A *Model* never crosses subdivision levels (see [Who are the users](who-are-the-users.md#observations)). A model may be deployed locally (run via its CLI) or remotely at Musibot (run via the built-in Musibot adapter).
 
 > Musibench intentionally does not adopt Musibot's *Signature* machinery. A Musibench *Model* always maps one sample onto the same sample, so its "signature" degenerates to *(subdivision level, input file names, output file names)* with no slots. The Musibot adapter translates this into Musibot's slot patterns (`Staves/{s}/image.jpg` → `Staves/{s}/transcription.musicxml`).
 
 **Prediction** is what a *Model* produces on the output, for a whole *DatasetSplit*, at one *SubdivisionLevel*. It's a filesystem folder (see [Prediction folder structure](prediction-folder-structure.md)). A *Prediction* is defined by:
 
-- the *Model* (name, version, and how it is run: `musibot`, `cli`, or `external` when the prediction was produced outside Musibench),
+- the *Model* (its name, and how it is run: `musibot`, `cli`, or `external` when the prediction was produced outside Musibench),
 - the *DatasetSplit* (dataset name, dataset version, splits file, split name),
 - the *SubdivisionLevel*,
 - the input file names (e.g. `image.jpg`, or an image variant such as `image.distorted.jpg`) — always files of the gold sample, unmodified,

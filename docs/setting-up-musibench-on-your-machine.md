@@ -61,4 +61,4 @@ ln -s ~/musicorpus datasets
 
 ## Where results go
 
-Musibench writes its results next to the `datasets` folder, creating the folders when needed: `predictions` (one folder per prediction, together with its metrics and reports) and `comparisons` (one folder per comparison of multiple predictions). See [Prediction folder structure](prediction-folder-structure.md).
+Musibench writes its results next to the `datasets` folder, creating the folders when needed: `predictions` (one folder per prediction, together with its metrics and reports) and `comparisons` (one folder per comparison of multiple predictions). Scripts that wrap your local models go into an `adapters` folder (see [Performing prediction with local models](performing-prediction-with-local-models.md)). See [Prediction folder structure](prediction-folder-structure.md) for the whole layout.

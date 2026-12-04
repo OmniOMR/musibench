@@ -1,0 +1,15 @@
+#############
+# Musibench #
+#############
+
+# no trailing slashes: these may be symlinks, which a pattern ending with / does not match
+/datasets
+/adapters
+/predictions
+/comparisons
+
+##########
+# Python #
+##########
+
+# TODO ...

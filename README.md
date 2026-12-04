@@ -8,7 +8,7 @@ Benchmarking rig for testing OMR models against [Musicorpus](https://github.com/
 User documentation:
 
 - [Setting up Musibench on your machine](docs/setting-up-musibench-on-your-machine.md)
-- Performing prediction with local models
+- [Performing prediction with local models](docs/performing-prediction-with-local-models.md)
 - Performing prediction with Musibot
 - Evaluating a prediction
 - Comparing predictions
