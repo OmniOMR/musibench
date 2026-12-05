@@ -2,6 +2,8 @@
 
 The **MTN metrics** evaluate a transcription on three levels at once: which symbols were recognized, how the score's tree structure differs from the gold, and how accurately the matched notes are placed. They were designed with the **Music Tree Notation** (MTN) format in [A Unified Representation Framework for the Evaluation of Optical Music Recognition Systems](https://doi.org/10.1007/s10032-024-00485-8) (IJDAR 2024). MTN describes a score as it is laid out on paper, not as it sounds, and it has exactly one way to write each score. So two transcriptions can be compared directly, and the metrics say *what kind* of mistake a model makes, not only how many.
 
+> **Shelved.** MTN is not part of Musibench v1. This page documents how the metrics work and what Musibench would have to do, so that the work done so far is not lost. See [Why it is shelved](#why-it-is-shelved) and [What it takes to bring it back](#what-it-takes-to-bring-it-back).
+
 | | |
 | --- | --- |
 | Metric name | `mtn` |
@@ -51,6 +53,27 @@ The per-token precision and recall (tier 1) and the average pitch, staff and ons
 ## Differences from the reference
 
 - **Failures.** COMREF skips a file that cannot be loaded. Musibench evaluates a missing or unparseable prediction as an empty score: every gold measure counts as fully deleted (`MTN-TER` and `MTN-MNR` 100 %), so that a failure cannot improve the score.
+
+
+## Why it is shelved
+
+Checked in December 2026, at COMREF commit `9a0d554`:
+
+- **The license.** The COMREF converter is GPL-3.0, and Musibench is Apache-2.0. Copying its code into Musibench, or importing it, would make Musibench as distributed a GPL-3.0 work. Running it as a separate program, in its own environment and through its command line, keeps the two programs separate, but see the next point.
+- **Its command line does not give what Musibench needs.** `convert.py` (MusicXML or MEI to MTN) and `evaluate.py` work as separate programs: in a separate Python 3.12 environment, converting a file took about 0.1 s and evaluating a batch of 5 staves 0.2 s. But `evaluate.py` writes only ratios (TER per measure, the share of correct pitches per measure, and the values over everything it was given), while Musibench needs the sums of every sample to aggregate (see [Aggregation](#aggregation)). The sums exist inside the evaluator (`Evaluator.edits`, `total_length`, `matched_notes`, …), but getting them out needs code that imports COMREF, which would itself have to be GPL-3.0.
+- **It is not a package.** COMREF is not on PyPI, its `setup.py` uses `distutils`, which Python 3.12 no longer has, and it does not install its scripts. It would have to be used from a clone of its repository.
+- **Smaller issues found on the way.** The `--infmt` and `--outfmt` options of `convert.py` reject every value (the value is converted to the enum before it is checked against the list of strings), so the formats can only be inferred from the file extensions. The score ID inside an MTN file is the name of the source file, so `transcription.musicxml` files of different samples would collide in one evaluation unless they are copied to unique names first. And COMREF's MusicXML reader is stricter than music21's: two of six predicted pages with artificial errors (removed notes) did not convert (*Malformed beam structure*, *No NoteGroup is present in the stack*), so they would count as unparseable.
+
+
+## What it takes to bring it back
+
+The simplest way, with no GPL code in Musibench:
+
+1. COMREF's `evaluate.py` gets an option to write the evaluator's sums for each input file (for example as JSON lines), upstream. Fixing `--infmt` and `--outfmt` at the same time would help.
+2. Musibench runs COMREF as a [metric environment](../metric-environments.md): a clone of the repository at a pinned commit with its own virtual environment, called through its command line, one sample at a time.
+3. The open questions below are settled with the author.
+
+If the option cannot go upstream, a small driver script that prints the sums can live in a metric environment instead, licensed GPL-3.0 and kept apart from the Apache-licensed package (see [Metric environments](../metric-environments.md#driver-scripts)).
 
 
 ## Open questions

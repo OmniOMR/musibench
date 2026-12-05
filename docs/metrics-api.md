@@ -9,8 +9,8 @@ This page defines what a *Metric* (see [Domain model](domain-model.md)) must pro
 - **Implementation version** — bumped whenever the computed values may change, including changes in dependencies that affect the result (e.g. a new `musicdiff` or LMX version). Stored with every result and shown in reports, so stale results can be detected, and so that two reports can be checked to use the same versions before their numbers are compared.
 - **Kind** — `comparison` (meant for comparing models with each other, e.g. in papers) or `introspection` (meant for developing one model, e.g. SER for LMX). Reports mark introspection values, and never sort by them when a comparison value exists.
 - **Accepted files** — gold file names and predicted file names it can compare. E.g. OMR-NED accepts `transcription.musicxml`, `transcription.mei` and `transcription.krn` on both sides, in any combination. The concrete pair is chosen per evaluation by a *MetricBinding*.
-- **Value names** — the named numbers it yields. One computation may yield several values, so that expensive computations run once (the CollabScore edit rates yield the notes, context and lyrics rates from one `musicdiff` run; MTN yields six values from one matching).
-- **Short names** — one per value, used as column names in reports: `NED`, `CS-lyrics`, `SER`, `MTN-TER`. See [Report structure](report-structure.md#metrics).
+- **Value names** — the named numbers it yields. One computation may yield several values, so that expensive computations run once (the CollabScore edit rates yield the notes, context and lyrics rates from one `musicdiff` run).
+- **Short names** — one per value, used as column names in reports: `NED`, `CS-lyrics`, `SER`, `TEDn`. See [Report structure](report-structure.md#metrics).
 - **Direction** — for each value, whether lower or higher is better. Reports use it to sort worst first.
 - **Description** — one sentence on what the metric measures, and what the *size* of a sample means for it (its normalizer: gold tokens, gold notes, gold tree nodes). Shown in the legend of every report.
 
@@ -41,7 +41,6 @@ The supported metrics and their states (details on each metric's page, see [Supp
 | [CollabScore edit rates](metrics/collabscore.md) | per category: (operations, gold objects) | operations / gold objects, for notes, context, lyrics |
 | [SER](metrics/ser.md) | (edits, gold tokens) | edits / gold tokens |
 | [TEDn](metrics/tedn.md) | (edit cost, gold cost) | edit cost / gold cost |
-| [MTN](metrics/mtn.md) | sums of tree edits, gold nodes, note counts and matches | TER, MNR, FPR, PP, SP, DP |
 | *failures* | (failed, total) | failure count, failure rate |
 | *time* | (seconds sum, timed samples, total samples) | total seconds, mean seconds per timed sample, timing coverage |
 
@@ -98,7 +97,8 @@ Each metric has its own page. The page explains exactly how the metric is comput
 - [CollabScore edit rates](metrics/collabscore.md) (`collabscore-edit-rate`) — comparison metric, as in the [CollabScore dataset](https://github.com/collabscore/dataset).
 - [Symbol Error Rate](metrics/ser.md) (`ser-lmx`, `ser-kern`) — introspection metrics, as in [OLiMPiC](https://github.com/ufal/olimpic-icdar24)/[Zeus](https://github.com/OmniOMR/zeus) and the [Sheet Music Transformer](https://github.com/antoniorv6/SMT).
 - [TEDn](metrics/tedn.md) (`tedn`) — comparison metric, as in [OLiMPiC](https://github.com/ufal/olimpic-icdar24).
-- [MTN metrics](metrics/mtn.md) (`mtn`) — comparison metric, as in the [COMREF converter](https://github.com/CVC-DAG/comref-converter).
 - **failures** (`failures`), **time** (`time`) — pseudo-metrics, always computed. Described above.
+
+Shelved: the [MTN metrics](metrics/mtn.md) (`mtn`), as in the [COMREF converter](https://github.com/CVC-DAG/comref-converter); the page says why.
 
 Planned: **mAP50 / mAP50-95 for layout** (`map-layout`, on `layout.json`) and **for objects** (`map-coco-objects`, on `coco-object-detection.json`). TODO: choose the reference implementation.

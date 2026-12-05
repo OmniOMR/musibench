@@ -20,7 +20,7 @@ The sections go from the most aggregated to the most detailed:
 
 How the file is built (self-contained HTML, printed to PDF) is described in [File format](#file-format) at the end.
 
-The examples below all come from one report: the model `zeus-ayce-2026-08-03` on the `test` split of `UFAL.OmniOMR` (20 pages) at the `Staves` level (260 samples). The numbers match the example in [Evaluating a prediction](evaluating-a-prediction.md#evaluate). To keep the tables narrow, the examples leave out the values of `mtn` and the `SER-nt` value of `ser-lmx`; a real report has a column for each of them.
+The examples below all come from one report: the model `zeus-ayce-2026-08-03` on the `test` split of `UFAL.OmniOMR` (20 pages) at the `Staves` level (260 samples). The numbers match the example in [Evaluating a prediction](evaluating-a-prediction.md#evaluate). To keep the tables narrow, the examples leave out the `SER-nt` value of `ser-lmx`; a real report has a column for it.
 
 
 ## Conventions
@@ -254,7 +254,7 @@ Three best, three median and three worst samples by the primary value. Each one 
 
 **What a card shows** depends on the files of the primary binding. The rendering is provided by the metric (see [Report support](metrics-api.md#report-support) in Metrics API):
 
-- *Transcription metrics* (OMR-NED, TEDn, MTN): the input image, and the gold and predicted scores rendered one below the other. For OMR-NED and the CollabScore edit rates, `musicdiff` marks the differences itself (`Visualization.mark_diffs` colors the edited notes red and attaches a text label like *"changed pitch"*, in both scores). The marked music21 scores are written to MusicXML, which keeps the colors, and rendered to PNG with MuseScore, using the MuseScore utilities of the LMX library. The one-line summary of the edits comes from `musicdiff`'s text output. TEDn and MTN show the two renderings without marks, unless their implementations offer something similar.
+- *Transcription metrics* (OMR-NED, TEDn): the input image, and the gold and predicted scores rendered one below the other. For OMR-NED and the CollabScore edit rates, `musicdiff` marks the differences itself (`Visualization.mark_diffs` colors the edited notes red and attaches a text label like *"changed pitch"*, in both scores). The marked music21 scores are written to MusicXML, which keeps the colors, and rendered to PNG with MuseScore, using the MuseScore utilities of the LMX library. The one-line summary of the edits comes from `musicdiff`'s text output. TEDn shows the two renderings without marks.
 - *Detection metrics* (mAP for layout and objects): the input image with boxes drawn over it, in three colors: matched, missed gold box (false negative), extra predicted box (false positive).
 - *Sequence metrics* (SER for LMX): the gold and predicted token sequences aligned one above the other, with the edits highlighted.
 

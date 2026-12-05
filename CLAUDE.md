@@ -25,7 +25,7 @@ The version comes from git tags, never from a file; see [docs/versioning-and-rel
 
 **`musibench --help` must stay fast.** Command modules import music21, musicdiff and the other metric libraries inside `execute`, never at module level. `tests/test_cli.py` fails if building the parser imports one of them.
 
-**Libraries that change computed values are pinned exactly** (`musicdiff`, `linearized-musicxml`, `zss`, `apted`). Raising one is a change of the metrics that use it: bump their implementation versions in the same commit and record it in the changelog.
+**Libraries that change computed values are pinned exactly** (`musicdiff`, `linearized-musicxml`, `zss`). Raising one is a change of the metrics that use it: bump their implementation versions in the same commit and record it in the changelog.
 
 **Anything an installed package reads must be found relative to `__file__`** (package data, such as the report's assets) **or to the working directory** (the workspace: `datasets/`, `adapters/`, `predictions/`), never relative to the repository root, which does not exist once the package is installed from a git URL. Add package data to the wheel check in `.github/workflows/checks.yml`.
 

@@ -19,7 +19,7 @@ No stage passes objects in memory to the next one. This is what lets a predictio
 
 **Metrics are pure; the framework does the I/O.** A metric gets two file paths and returns a state, a JSON-serializable dict. It does not know about prediction folders, hashes, failures being counted, parallelism or where its results are stored. Everything that is the same for all metrics (choosing bindings, deciding what to recompute, handling missing and unparseable files, merging per page and per split, writing `metrics/`) is written once, in the evaluation module.
 
-**Heavy imports are deferred.** music21, musicdiff, lmx, zss, apted and httpx are imported inside the functions that use them, never at module level of the CLI or of the metric registry. `musibench --help` and `musibench metrics` must answer immediately. `tests/test_cli.py` already guards the CLI.
+**Heavy imports are deferred.** music21, musicdiff, lmx, zss and httpx are imported inside the functions that use them, never at module level of the CLI or of the metric registry. `musibench --help` and `musibench metrics` must answer immediately. `tests/test_cli.py` already guards the CLI.
 
 **One process, parallel over samples.** Evaluation is CPU-bound pure Python, so it runs samples in a process pool (`--jobs`). Prediction with Musibot is network-bound and uses the threads of the Musibot client. Prediction with a local model runs one subprocess at a time, because the model itself usually uses the whole GPU or all cores.
 
@@ -52,7 +52,6 @@ src/musibench/
     collabscore.py
     ser.py                   ser-lmx and ser-kern
     tedn.py
-    mtn.py
     failures.py              the pseudo-metrics
     time.py
     musicdiff_io.py          parsing scores for musicdiff, shared by omr-ned and collabscore
@@ -211,7 +210,7 @@ Any other exception is a bug in the metric. It stops the evaluation with the tra
 
 ### Reference code
 
-Where a reference implementation is a library, Musibench calls it: `musicdiff` (OMR-NED, CollabScore edit rates), `lmx`, `Levenshtein`, `zss` and `apted`. Where it is a script in a research repository, the code Musibench needs is copied into `metrics/vendor/`, one subfolder per source, unchanged where possible, with a `README.md` naming the repository, the file and the commit (the same ones the metric's page names) and the license. The metric module then adapts it to the protocol. Keeping the copied code unchanged makes it easy to compare with the original, which is the claim the metric pages make.
+Where a reference implementation is a library, Musibench calls it: `musicdiff` (OMR-NED, CollabScore edit rates), `lmx`, `Levenshtein` and `zss`. Where it is a script in a research repository, the code Musibench needs is copied into `metrics/vendor/`, one subfolder per source, unchanged where possible, with a `README.md` naming the repository, the file and the commit (the same ones the metric's page names) and the license. The metric module then adapts it to the protocol. Keeping the copied code unchanged makes it easy to compare with the original, which is the claim the metric pages make.
 
 | Metric | Reference code | How Musibench uses it |
 | --- | --- | --- |
@@ -220,7 +219,7 @@ Where a reference implementation is a library, Musibench calls it: `musicdiff` (
 | SER for LMX | `lmx`, `Levenshtein`; OLiMPiC and Zeus (MIT) | dependencies; the tokenization rules are a few lines, reimplemented |
 | SER for kern | SMT (MIT) | the kern tokenization is vendored |
 | TEDn | OLiMPiC `TEDn.py` and its helpers (MIT), on `zss` | vendored |
-| MTN | COMREF converter and evaluator (GPL-3.0), on `apted` | to be decided, see [Open questions](#open-questions) |
+| MTN | COMREF converter and evaluator (GPL-3.0) | shelved, see the [MTN page](metrics/mtn.md#why-it-is-shelved) |
 
 
 ## Evaluation
@@ -267,7 +266,7 @@ Each step ends with something a user can run, and with its tests.
 2. **The local runner.** `cli_runner.py` and `musibench predict` for the `cli` runner, with `--resume`. At the end, Zeus can be run over a split through its adapter.
 3. **Evaluation with OMR-NED.** `evaluation/` complete, the metric protocol and registry, *failures*, *time* and OMR-NED with its reference test. At the end, `musibench evaluate` computes OMR-NED, prints the summary, and writes `metrics/`; evaluating again computes only what changed.
 4. **The report.** `report/` without renderings first (all tables, charts, the PDF), then the cards with MuseScore renderings for OMR-NED.
-5. **The other metrics**, one at a time, each with its reference test and its report support: CollabScore edit rates (shares `musicdiff_io.py` with OMR-NED), SER for LMX and for kern, TEDn, MTN.
+5. **The other metrics**, one at a time, each with its reference test and its report support: CollabScore edit rates (shares `musicdiff_io.py` with OMR-NED), SER for LMX and for kern, TEDn.
 6. **Musibot.** The signature rules (specified first, see the TODO in the [README](../README.md#todo)), `signatures.py`, `musibot_runner.py`, `musibench musibot-pipelines` and the `musibot` runner of `musibench predict`.
 
 mAP for layout and objects comes after these, once its reference implementation is chosen. It is one more metric module and needs no change elsewhere: its diagnostics and renderings (boxes over the input image) fit the same protocol.
@@ -275,5 +274,4 @@ mAP for layout and objects comes after these, once its reference implementation 
 
 ## Open questions
 
-- **The license of the MTN code.** The COMREF converter, which turns MusicXML and MEI into the Music Tree Notation and evaluates it, is GPL-3.0 and is not a package on PyPI. Musibench is Apache-2.0. Copying it into `metrics/vendor/` would make Musibench as distributed a GPL-3.0 work, and installing it as a dependency from a git URL raises the same question for whoever distributes the combination. Ask its author whether the parts Musibench needs (the translators to MTN and the evaluator) could be released under a permissive license, or published as a package. Until this is settled, MTN is implemented last among the metrics.
 - **A time limit per sample in evaluation.** TEDn can take minutes on a long system, and a pathological prediction could take much longer. A limit per sample (`--sample-timeout`), after which the sample counts as `failed` with the reason `timeout`, would keep one sample from blocking an evaluation, but it adds a status that the [Prediction folder structure](prediction-folder-structure.md#samplesjsonl) does not define yet, and makes the values depend on the speed of the machine. Decide once TEDn is implemented and its real times on OmniOMR are known.

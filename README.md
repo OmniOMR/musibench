@@ -1,6 +1,6 @@
 # Musibench
 
-Benchmarking rig for testing OMR models against [Musicorpus](https://github.com/OmniOMR/musicorpus)-compatible datasets. It evaluates with the metrics the OMR community actually publishes: [OMR-NED](docs/metrics/omr-ned.md) via `musicdiff`, the [CollabScore edit rates](docs/metrics/collabscore.md) for notes, context and lyrics, [Symbol Error Rate](docs/metrics/ser.md) for LMX and \*\*kern, [TEDn](docs/metrics/tedn.md) and the [MTN metrics](docs/metrics/mtn.md). Each one is built on its authors' reference implementation and documented down to which operations it counts and how it is aggregated, so the numbers it reports are the numbers the original code reports. Comes with a built-in connector for models deployed to [Musibot](https://github.com/OmniOMR/musibot).
+Benchmarking rig for testing OMR models against [Musicorpus](https://github.com/OmniOMR/musicorpus)-compatible datasets. It evaluates with the metrics the OMR community actually publishes: [OMR-NED](docs/metrics/omr-ned.md) via `musicdiff`, the [CollabScore edit rates](docs/metrics/collabscore.md) for notes, context and lyrics, [Symbol Error Rate](docs/metrics/ser.md) for LMX and \*\*kern and [TEDn](docs/metrics/tedn.md). Each one is built on its authors' reference implementation and documented down to which operations it counts and how it is aggregated, so the numbers it reports are the numbers the original code reports. Comes with a built-in connector for models deployed to [Musibot](https://github.com/OmniOMR/musibot).
 
 
 ## Documentation
@@ -28,7 +28,7 @@ Metrics:
 - [CollabScore edit rates](docs/metrics/collabscore.md) — share of notes, context objects and lyrics to correct ([CollabScore](https://github.com/collabscore/dataset))
 - [Symbol Error Rate](docs/metrics/ser.md) — for LMX ([OLiMPiC](https://github.com/ufal/olimpic-icdar24), [Zeus](https://github.com/OmniOMR/zeus)) and \*\*kern ([Sheet Music Transformer](https://github.com/antoniorv6/SMT))
 - [TEDn](docs/metrics/tedn.md) — tree edit distance on MusicXML ([OLiMPiC](https://github.com/ufal/olimpic-icdar24))
-- [MTN metrics](docs/metrics/mtn.md) — symbol, structure and note-level metrics on the Music Tree Notation ([COMREF](https://github.com/CVC-DAG/comref-converter))
+- *Shelved:* [MTN metrics](docs/metrics/mtn.md) — symbol, structure and note-level metrics on the Music Tree Notation ([COMREF](https://github.com/CVC-DAG/comref-converter)) — not in v1, see the page for why
 
 Technical documentation:
 
@@ -48,7 +48,7 @@ Technical documentation:
 - [ ] PDF reports for well-known models, attached to a release page of this repository. They are the `report.pdf` of the model's evaluation (see [Report structure](docs/report-structure.md#file-format)); decide which models and datasets get one.
 - [x] Verify the OMR-NED and TEDn normalizers against the `musicdiff`/collabscore and olimpic implementations, so that micro-averaging is defined correctly ([Metrics API](docs/metrics-api.md#the-accumulator-interface)).
 - [x] Document each metric on its own page, with its reference implementation ([OMR-NED](docs/metrics/omr-ned.md), [CollabScore](docs/metrics/collabscore.md), [SER](docs/metrics/ser.md), [TEDn](docs/metrics/tedn.md), [MTN](docs/metrics/mtn.md)).
-- [ ] Resolve the open questions on the metric pages: the `musicdiff` detail level of the Sheet Music Benchmark, SMT's \*\*kern normalization, and MTN's handling of unmatched measures and measure numbering (ask the authors).
+- [ ] Resolve the open questions on the metric pages: the `musicdiff` detail level of the Sheet Music Benchmark, and SMT's \*\*kern normalization (ask the authors). MTN's open questions wait until it is brought back.
 - [ ] Choose the reference implementations of mAP for layout and objects, and document them like the other metrics.
 - [x] Check that [`musicdiff`](https://github.com/gregchapman-dev/musicdiff) can be embedded for OMR-NED and the CollabScore edit rates (dependencies, python version, speed), and whether both can share one `musicdiff` run per sample. It can: pure Python from PyPI, Python ≥ 3.12, about 0.25 s per page ([OMR-NED](docs/metrics/omr-ned.md#versions-dependencies-and-speed)). The two metrics cannot share a run: CollabScore uses a narrower detail level ([CollabScore](docs/metrics/collabscore.md#how-it-is-computed)), so they stay independent.
 - [x] Decide which `musicdiff` version computes the CollabScore edit rates: 6.0 for both metrics, to keep one Python environment; the small difference from CollabScore's published numbers (made with 5.1) is accepted ([CollabScore](docs/metrics/collabscore.md#musicdiff-version)).
@@ -63,5 +63,4 @@ Technical documentation:
 ### 3. Architect and implement the codebase
 
 - [x] Design the codebase architecture (modules for datasets and samples, the prediction runners, metrics, reports, the CLI) and document it in the technical documentation: [Architecture](docs/architecture.md).
-- [ ] Settle the license of the MTN reference code (GPL-3.0) with its author before implementing MTN ([Architecture](docs/architecture.md#open-questions)).
 - [ ] Implement it according to the documentation, in the [implementation order](docs/architecture.md#implementation-order). Keep in mind that evaluation must read only files at the prediction's own subdivision level: intermediate outputs at other levels live in the same `pages/` folder.

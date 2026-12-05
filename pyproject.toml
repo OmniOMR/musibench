@@ -57,9 +57,6 @@ dependencies = [
 
     # TEDn: the Zhang–Shasha tree edit distance, as in OLiMPiC.
     "zss==1.2.0",
-
-    # MTN: the tree edit distance of its tier 2, the version COMREF uses.
-    "apted==1.0.3",
 ]
 description = "Benchmarking rig for Optical Music Recognition models on MusiCorpus datasets"
 readme = "README.md"
@@ -120,8 +117,8 @@ select = [
                # would turn a clean CLI exit into a NameError
 ]
 
-# Deliberately not `strict = true`, for now. music21, musicdiff, zss and apted
-# ship no type information, so strict mode would report errors that say nothing
+# Deliberately not `strict = true`, for now. music21, musicdiff and zss ship
+# no type information, so strict mode would report errors that say nothing
 # about correctness in the code that wraps them. Unlike Zeus and Musicorpus,
 # this codebase starts from nothing and can be annotated from its first line,
 # so tighten this towards strict as the code arrives rather than adding

@@ -298,7 +298,7 @@ Pages are listed in the order of `samples.jsonl`. At the `Page` level, each page
 
 #### `diagnostics/`
 
-Optional. Per-sample details that the metric's report support uses (see [Report support](metrics-api.md#report-support)): e.g. the list of edit operations with their location for OMR-NED, the aligned token sequences for SER, the per-token counts for MTN. The folders mirror `pages/`, with one `diagnostics.json` per sample. Their content is defined by each metric and is not meant to be stable between metric versions.
+Optional. Per-sample details that the metric's report support uses (see [Report support](metrics-api.md#report-support)): e.g. the list of edit operations with their location for OMR-NED, the aligned token sequences for SER. The folders mirror `pages/`, with one `diagnostics.json` per sample. Their content is defined by each metric and is not meant to be stable between metric versions.
 
 Renderings (images of scores) are not stored here. They are made when the report is built, and only for the samples the report shows.
 

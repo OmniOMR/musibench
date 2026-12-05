@@ -62,7 +62,7 @@ They are independent on purpose. Whether two results can be compared is decided 
 
 ## Pinned dependencies
 
-Dependencies that change computed values are pinned exactly in `pyproject.toml`, because they are part of the metrics' implementation versions: `musicdiff` (OMR-NED, CollabScore edit rates), `linearized-musicxml` (SER for LMX), `zss` (TEDn) and `apted` (MTN). Raising one of them is a change of the metrics that use it: bump their implementation versions in the same commit, and say so in the changelog.
+Dependencies that change computed values are pinned exactly in `pyproject.toml`, because they are part of the metrics' implementation versions: `musicdiff` (OMR-NED, CollabScore edit rates), `linearized-musicxml` (SER for LMX) and `zss` (TEDn). Raising one of them is a change of the metrics that use it: bump their implementation versions in the same commit, and say so in the changelog.
 
 Four dependencies are git URLs rather than PyPI releases: `musicorpus`, `musibot-client` and `musibot-core`, and `linearized-musicxml` (lmx), whose PyPI release is older than the version Zeus models were trained with. Musibot's client names `musibot-core` without saying where it comes from, so Musibench sources both, at matching releases. Git URLs are what keeps Musibench off PyPI, which rejects them.
 

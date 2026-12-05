@@ -16,7 +16,7 @@ from musibench.cli.run import COMMANDS, Command, build_parser, package_version
 
 KEBAB_CASE = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 
-HEAVY_MODULES = ["music21", "musicdiff", "converter21", "numpy", "lmx", "zss", "apted", "httpx"]
+HEAVY_MODULES = ["music21", "musicdiff", "converter21", "numpy", "lmx", "zss", "httpx"]
 
 
 @pytest.mark.parametrize("command", COMMANDS, ids=lambda command: command.NAME)

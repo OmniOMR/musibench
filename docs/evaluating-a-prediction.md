@@ -20,8 +20,6 @@ collabscore-edit-rate  gold transcription.musicxml  vs. predicted transcription.
                        notes 9.07 %   context 20.13 %   lyrics 34.96 %
 tedn                   gold transcription.musicxml  vs. predicted transcription.musicxml
                        TEDn 12.84 %
-mtn                    gold transcription.musicxml  vs. predicted transcription.musicxml
-                       TER 15.62 %   MNR 6.10 %   FPR 4.87 %   PP 93.41 %   SP 99.12 %   DP 95.30 %
 ser-lmx                gold transcription.musicxml  vs. predicted transcription.lmx   (introspection)
                        SER 6.38 %   SER-nt 6.21 %
 failures               transcription.musicxml 3 (1.15 %)   transcription.lmx 0 (0.00 %)
@@ -34,7 +32,7 @@ These are the dataset-level numbers, **micro-averaged**: for SER, all edits in a
 
 *Introspection* metrics, such as SER on LMX tokens, are meant for developing your own model, not for comparing it with others (another model may use a different tokenization). They are computed and reported, but marked as such.
 
-Each metric has a page that explains exactly what it counts and which reference implementation it follows: [OMR-NED](metrics/omr-ned.md), [CollabScore edit rates](metrics/collabscore.md), [SER](metrics/ser.md), [TEDn](metrics/tedn.md), [MTN](metrics/mtn.md).
+Each metric has a page that explains exactly what it counts and which reference implementation it follows: [OMR-NED](metrics/omr-ned.md), [CollabScore edit rates](metrics/collabscore.md), [SER](metrics/ser.md), [TEDn](metrics/tedn.md).
 
 
 ## Read the report
@@ -79,7 +77,6 @@ METRIC                 KIND           GOLD FILES                          PREDIC
 omr-ned                comparison     transcription.{musicxml,mei,krn}    transcription.{musicxml,mei,krn}
 collabscore-edit-rate  comparison     transcription.{musicxml,mei,krn}    transcription.{musicxml,mei,krn}
 tedn                   comparison     transcription.musicxml              transcription.musicxml
-mtn                    comparison     transcription.{musicxml,mei}        transcription.{musicxml,mei,mtn}
 ser-lmx                introspection  transcription.musicxml              transcription.lmx
 ser-kern               introspection  transcription.krn                   transcription.krn
 ```
