@@ -33,6 +33,7 @@ Metrics:
 Technical documentation:
 
 - [Report structure](docs/report-structure.md)
+- [Architecture](docs/architecture.md)
 - [Versioning and releases](docs/versioning-and-releases.md)
 - [Rough edges](docs/rough-edges.md)
 
@@ -61,5 +62,6 @@ Technical documentation:
 
 ### 3. Architect and implement the codebase
 
-- [ ] Design the codebase architecture (modules for datasets and samples, the prediction runners, metrics, reports, the CLI) and document it in the technical documentation.
-- [ ] Implement it according to the documentation. Keep in mind that evaluation must read only files at the prediction's own subdivision level: intermediate outputs at other levels live in the same `pages/` folder.
+- [x] Design the codebase architecture (modules for datasets and samples, the prediction runners, metrics, reports, the CLI) and document it in the technical documentation: [Architecture](docs/architecture.md).
+- [ ] Settle the license of the MTN reference code (GPL-3.0) with its author before implementing MTN ([Architecture](docs/architecture.md#open-questions)).
+- [ ] Implement it according to the documentation, in the [implementation order](docs/architecture.md#implementation-order). Keep in mind that evaluation must read only files at the prediction's own subdivision level: intermediate outputs at other levels live in the same `pages/` folder.

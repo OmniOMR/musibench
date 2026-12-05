@@ -246,9 +246,9 @@ One JSON object per line, one line per sample that should have been predicted (a
 ```
 
 - **`page`**, **`subdivision`**: The sample. `subdivision` is `null` at the `Page` level. The level is the prediction's `subdivision_level`.
-- **`status`**: `ok`, `failed` (the predicted file is missing or cannot be parsed) or `skipped` (the gold file is missing, see [Metrics API](metrics-api.md#samples-without-gold)).
-- **`reason`**: `null` for `ok`; `missing file` or `cannot parse` for `failed`; `no gold` for `skipped`.
-- **`error`**: For `cannot parse`, the error message of the metric. `null` otherwise.
+- **`status`**: `ok`, `failed` (the predicted file is missing or cannot be parsed) or `skipped` (the gold file is missing or the metric cannot evaluate it, see [Metrics API](metrics-api.md#samples-without-gold)).
+- **`reason`**: `null` for `ok`; `missing file` or `cannot parse` for `failed`; `no gold` or `gold not usable` for `skipped`. `gold not usable` means the gold file exists but the metric cannot evaluate it, e.g. TEDn on a score with several parts.
+- **`error`**: For `cannot parse` and `gold not usable`, the error message of the metric. `null` otherwise.
 - **`state`**: The metric's state of this sample, as defined on the metric's page (e.g. [OMR-NED](metrics/omr-ned.md#aggregation)). A failed sample has the state of an empty prediction, so it can be merged like any other. A skipped sample has `null`, and is not merged.
 - **`values`**: `finalize` of the state. A value is `null` when it has nothing to measure (see [Metrics API](metrics-api.md#samples-without-gold)). All values are `null` for a skipped sample.
 - **`size`**: `size` of the state (see [Metrics API](metrics-api.md#the-accumulator-interface)). `null` for a skipped sample.

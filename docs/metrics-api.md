@@ -68,7 +68,9 @@ Timing depends on hardware and, for Musibot, includes network and queuing overhe
 
 A sample can be predicted (it has the input files), yet lack the gold file of a particular binding (e.g. some pages have MusicXML but not MEI). Such samples are excluded from that binding and counted as *skipped (no gold)* in the report.
 
-This is the only case where a sample is excluded.
+The same holds for a gold file that exists but that the metric cannot evaluate, e.g. a score with several parts for [TEDn](metrics/tedn.md), or a gold file that cannot be parsed. The metric raises `GoldUnusable`, and the sample is skipped with the reason *gold not usable* (see [Architecture](architecture.md#the-metric-protocol)). The gold is the dataset's responsibility, not the model's, so such a sample is not a failure of the model.
+
+These are the only cases where a sample is excluded.
 
 A sample can also have nothing to measure for a value, e.g. a staff without lyrics for the lyrics rate of the [CollabScore edit rates](metrics/collabscore.md), whose number of gold lyrics is 0. There is no special case for this. The sample is merged like any other: it adds its errors (lyrics the model invented, if any) and a normalizer of 0. Only its own per-sample value is `None`, because a ratio with a normalizer of 0 is undefined. So it is left out of the distribution statistics, but not out of the aggregates. See [Report structure](report-structure.md#values-with-nothing-to-measure).
 

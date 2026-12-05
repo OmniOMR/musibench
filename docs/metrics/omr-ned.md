@@ -55,7 +55,7 @@ This is exactly what `musicdiff.diff_ml_training` reports as the overall score o
 | Predicted file missing | — (not handled) | failure, evaluated as an empty score: 100 % |
 | Predicted file cannot be parsed | becomes an empty score: 100 % | the same, and also counted as a failure |
 | Both scores empty | `NED` = 0.0 | no per-sample value; adds 0 to all sums, so aggregates are the same |
-| Gold has no parts | sample skipped (`None`) | sample skipped, reported as *skipped (no gold)* |
+| Gold has no parts | sample skipped (`None`) | sample skipped, with the reason *gold not usable* |
 
 These are the only places where Musibench adds anything to `musicdiff`. A missing file has to be handled before `musicdiff` is called, and a value of 0/0 is shown as "no value" in reports, like for every other metric (see [Report structure](../report-structure.md#values-with-nothing-to-measure)).
 
