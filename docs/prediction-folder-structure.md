@@ -48,6 +48,10 @@ The structure is meant to be browsed when debugging, from the most aggregated to
 
 ### `prediction.json`
 
+The manifest of the prediction: which model produced it, on which data, and which files it holds. Musibench writes it when it creates a prediction with `musibench predict`. For a prediction made outside Musibench, you write it yourself (see [External predictions](#external-predictions) below). It is written once and never changed afterwards. The only exception is resuming an interrupted prediction, which keeps the manifest as it is.
+
+A prediction made from a local model (`cli` runner, see [Performing prediction with local models](performing-prediction-with-local-models.md)):
+
 ```json
 {
     "musibench_version": "0.1.0",
@@ -55,7 +59,8 @@ The structure is meant to be browsed when debugging, from the most aggregated to
         "name": "zeus-ayce-2026-08-03",
         "runner": "cli",
         "command": ["adapters/zeus.sh"],
-        "batch_size": 32
+        "batch_size": 32,
+        "timeout": null
     },
     "dataset": {
         "name": "UFAL.OmniOMR",
@@ -72,13 +77,65 @@ The structure is meant to be browsed when debugging, from the most aggregated to
 }
 ```
 
-- **`model.name`**: Name of the model including its version, e.g. `zeus-ayce-2026-08-03`. Free-form and path-safe; it starts the prediction folder name.
-- **`model.runner`**: `musibot`, `cli`, or `external` (produced outside Musibench; the manifest was written by hand).
-- **`model.command`**: Only for `cli`: the command as given to `musibench predict` (a list of arguments, without the `SAMPLE_DIR...` that Musibench appends), and **`model.batch_size`**: how many samples were passed to one call. See [Performing prediction with local models](performing-prediction-with-local-models.md).
-- **`model.pipeline`**: Only for `musibot`: the `name` and `version` of the Musibot pipeline. The `model.name` defaults to `{pipeline name}-{pipeline version}`. **`model.musibot_url`**: the deployment it ran on (the API token is never recorded). See [Performing prediction with Musibot](performing-prediction-with-musibot.md).
-- **`subdivision_level`**: `Page`, `Staves`, `Grandstaves` or `Systems`.
-- **`input_files`**: Gold files given to the model, as-is. They are not copied into the prediction.
-- **`output_files`**: Files the model is expected to produce in each sample.
+A prediction made by a Musibot pipeline (`musibot` runner, see [Performing prediction with Musibot](performing-prediction-with-musibot.md)) differs only in `model`:
+
+```json
+    "model": {
+        "name": "mzk-page-2",
+        "runner": "musibot",
+        "pipeline": {"name": "mzk-page", "version": "2"},
+        "musibot_url": "https://quest.ms.mff.cuni.cz/musibot/",
+        "concurrency": 4
+    },
+```
+
+#### Fields
+
+All fields are required unless the table says otherwise. Musibench ignores fields it does not know, so you can add your own (e.g. `"notes"` or `"model.checkpoint"`) to describe the prediction further.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `musibench_version` | string | Version of Musibench that created the prediction. For `external` predictions, the version you wrote the manifest for. |
+| `model.name` | string | Name of the model including its version, e.g. `zeus-ayce-2026-08-03`. Free-form, path-safe (letters, digits, `-`, `_`, `.`). It starts the prediction folder name and titles the report. For `musibot`, it defaults to `{pipeline name}-{pipeline version}`. |
+| `model.runner` | string | How the prediction was produced: `cli`, `musibot`, or `external` (outside Musibench, with the manifest written by hand). |
+| `model.command` | list of strings | `cli` only. The command as given to `musibench predict`, without the sample folders that Musibench appends. |
+| `model.batch_size` | integer | `cli` only. How many samples were passed to one call. |
+| `model.timeout` | number or `null` | `cli` only. Seconds after which a call was killed, `null` for no limit. |
+| `model.pipeline` | object | `musibot` only. The `name` and `version` (string) of the Musibot pipeline or model. |
+| `model.musibot_url` | string | `musibot` only. The deployment it ran on. The API token is never recorded. |
+| `model.concurrency` | integer | `musibot` only. How many samples were in flight at once. |
+| `dataset.name` | string | Folder name of the dataset in `datasets/`, e.g. `UFAL.OmniOMR`. |
+| `dataset.version` | string | The `dataset_version` from the dataset's `musicorpus.json` at prediction time. Evaluation refuses a different major version and warns about a different minor version (see [Evaluating a prediction](evaluating-a-prediction.md#when-something-goes-wrong)). |
+| `split.splits_file` | string | Splits file in the dataset root, `splits.json` or `splits.{variant}.json`. |
+| `split.name` | string | Split within it, e.g. `test`. |
+| `subdivision_level` | string | `Page`, `Staves`, `Grandstaves` or `Systems`. One prediction has one level. |
+| `input_files` | list of strings | Gold files given to the model, e.g. `["image.jpg"]`. They are not copied into the prediction. Shown in the report; evaluation does not use them. |
+| `output_files` | list of strings | Files the model is expected to produce in each sample. A sample missing one of them has failed for that file. Evaluation picks its metrics from these files. |
+| `created_at` | string | When the prediction was started, in UTC, ISO 8601 (`2026-12-04T13:58:51Z`). |
+
+Fields that do not apply to the runner (e.g. `model.command` for `musibot`) are left out, not set to `null`.
+
+#### External predictions
+
+For a prediction produced by your own script, write the manifest with `"runner": "external"` and without any runner-specific fields. The rest is the same as above:
+
+```json
+{
+    "musibench_version": "0.1.0",
+    "model": {
+        "name": "my-model-2026-11-30",
+        "runner": "external"
+    },
+    "dataset": {"name": "UFAL.OmniOMR", "version": "1.0"},
+    "split": {"splits_file": "splits.json", "name": "test"},
+    "subdivision_level": "Page",
+    "input_files": ["image.jpg"],
+    "output_files": ["transcription.musicxml"],
+    "created_at": "2026-11-30T08:00:00Z"
+}
+```
+
+Then run `musibench check` on the folder. It validates the manifest against this page and the dataset, and reports each problem with the field it concerns (see [Predictions produced without Musibench](performing-prediction-with-local-models.md#predictions-produced-without-musibench)).
 
 
 ### `pages/`

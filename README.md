@@ -51,7 +51,6 @@ Technical documentation:
 - [x] Check that [`musicdiff`](https://github.com/gregchapman-dev/musicdiff) can be embedded for OMR-NED and the CollabScore edit rates (dependencies, python version, speed), and whether both can share one `musicdiff` run per sample. It can: pure Python from PyPI, Python ≥ 3.12, about 0.25 s per page ([OMR-NED](docs/metrics/omr-ned.md#versions-dependencies-and-speed)). The two metrics cannot share a run: CollabScore uses a narrower detail level ([CollabScore](docs/metrics/collabscore.md#how-it-is-computed)), so they stay independent.
 - [x] Decide which `musicdiff` version computes the CollabScore edit rates: 6.0 for both metrics, to keep one Python environment; the small difference from CollabScore's published numbers (made with 5.1) is accepted ([CollabScore](docs/metrics/collabscore.md#musicdiff-version)).
 - [ ] For each metric, plan a test that reproduces the reference implementation's numbers on a few samples, so the claim that the numbers match is checked.
-- [ ] Write down the complete `prediction.json` schema (all fields per runner) in one place, possibly as a JSON schema.
 - [ ] Specify the Musibot signature rules in a technical document: how the level, input and outputs are read from a signature, and which signatures are refused (now only described in the [user guide](docs/performing-prediction-with-musibot.md#which-pipelines-can-be-used)).
 
 ### 2. Set up the python toolchain and versioning
