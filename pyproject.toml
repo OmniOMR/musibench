@@ -1,0 +1,138 @@
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/musibench"]
+
+# Musicorpus, the Musibot client and lmx are git URLs rather than PyPI
+# releases, which a build refuses to accept unless this says otherwise. They are
+# also what will have to go before this package can be published to PyPI, which
+# rejects direct references outright — see docs/versioning-and-releases.md.
+[tool.hatch.metadata]
+allow-direct-references = true
+
+# The version is read from the git tags rather than written down here, so that
+# every commit builds as a distinct version — see docs/versioning-and-releases.md.
+# Musibench is a single package at the repository root with only its own tags,
+# so like Zeus this needs no `--match`: setuptools-scm strips a leading `v` itself.
+[tool.hatch.version]
+source = "vcs"
+
+[project]
+name = "musibench"
+dynamic = ["version"]
+authors = [
+  { name="Jiří Mayer", email="mayer@ufal.mff.cuni.cz" },
+]
+# Every metric's reference implementation is installed with the base package,
+# with no extras: a user evaluating a prediction expects every metric that fits
+# its files, and an extra left out would silently drop a column from the report.
+# The heavy one is musicdiff (music21, numpy, matplotlib; about 300 MB); the
+# rest is small. Versions that change computed values are pinned exactly,
+# because they are part of the metrics' implementation versions — see
+# docs/metrics-api.md.
+dependencies = [
+    # Reading the gold datasets. The base install is standard library only.
+    "musicorpus @ git+https://github.com/OmniOMR/musicorpus.git@v0.1.0",
+
+    # Running pipelines on a Musibot deployment. musibot-client names
+    # musibot-core without saying where it comes from, as it is on no index, so
+    # both are sourced here, at matching releases.
+    "musibot-client @ git+https://github.com/OmniOMR/musibot.git@python-client/v0.3.0#subdirectory=components/python-client",
+    "musibot-core @ git+https://github.com/OmniOMR/musibot.git@core/v0.3.0#subdirectory=components/core",
+
+    # OMR-NED and the CollabScore edit rates. One version for both, so that
+    # there is one environment — see docs/metrics/collabscore.md#musicdiff-version.
+    # It is also what sets the python floor below.
+    "musicdiff==6.0",
+
+    # SER for LMX linearizes the gold MusicXML. The commit Zeus pins, so that
+    # gold is linearized the way Zeus models were trained — see
+    # docs/metrics/ser.md and docs/rough-edges.md (LMX version drift).
+    "linearized-musicxml @ git+https://github.com/OMR-Research/lmx.git@87fca1c38bda83bc032596ab00af28412f92941d",
+
+    # The Levenshtein distance of SER, as in OLiMPiC and Zeus.
+    "levenshtein>=0.25",
+
+    # TEDn: the Zhang–Shasha tree edit distance, as in OLiMPiC.
+    "zss==1.2.0",
+
+    # MTN: the tree edit distance of its tier 2, the version COMREF uses.
+    "apted==1.0.3",
+]
+description = "Benchmarking rig for Optical Music Recognition models on MusiCorpus datasets"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+# The floor comes from musicdiff 6.0, which requires 3.12. The other
+# dependencies ask for less: musibot-client and levenshtein 3.11, musicorpus and
+# lmx 3.10. No upper bound, like Musicorpus: Musibench is installed next to
+# whatever the user has, and nothing here is tied to a python release.
+requires-python = ">=3.12"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Natural Language :: English",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "mypy>=1.11",
+]
+
+[project.urls]
+Homepage = "https://github.com/OmniOMR/musibench"
+Issues = "https://github.com/OmniOMR/musibench/issues"
+
+# `scripts`, not `gui-scripts`. The two behave alike on Linux, but a gui-script
+# is built as a no-console executable on Windows, where a CLI would then print
+# nowhere at all.
+[project.scripts]
+musibench = "musibench.cli.run:run"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+# The rule set is named rather than left to ruff's default, because that
+# default is not stable across ruff versions: 0.16 enables some 415 rules where
+# earlier releases enabled a few dozen, so an unpinned selection means two
+# developers on two ruff versions see two different code bases. `dev` allows
+# `ruff>=0.6`, so this has to be said out loud.
+[tool.ruff.lint]
+select = [
+    "E",       # pycodestyle — including bare `except:`
+    "F",       # pyflakes — unused imports and names, real mistakes
+    "I",       # import sorting
+    "UP",      # constructs made obsolete by the python version we require
+    "B",       # bugbear — likely bugs rather than style
+    "SIM",     # simplifications that remove a branch or a temporary
+    "C4",      # comprehensions written the long way
+    "PLR1722", # `exit()` instead of `sys.exit()`; `exit` is installed by the
+               # `site` module and is simply absent under `python -S`, which
+               # would turn a clean CLI exit into a NameError
+]
+
+# Deliberately not `strict = true`, for now. music21, musicdiff, zss and apted
+# ship no type information, so strict mode would report errors that say nothing
+# about correctness in the code that wraps them. Unlike Zeus and Musicorpus,
+# this codebase starts from nothing and can be annotated from its first line,
+# so tighten this towards strict as the code arrives rather than adding
+# `# type: ignore`.
+#
+# No `python_version` here, like Musicorpus: the package supports a range, so
+# mypy checks against whichever interpreter it runs on, which is what makes the
+# CI matrix worth having.
+[tool.mypy]
+files = ["src/musibench", "tests"]
+mypy_path = "src"
+ignore_missing_imports = true
+check_untyped_defs = true
+disallow_untyped_defs = true

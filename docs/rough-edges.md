@@ -19,9 +19,3 @@ Known simplifications and gaps in the current design. They are deliberately defe
 - **LMX version drift** — *SER for LMX* linearizes gold MusicXML with the LMX version pinned in the metric. If a model was trained with a different LMX version, the values are meaningless. LMX is stable today; revisit if that changes.
 
 - **Timing is environment-dependent** — the *time* metric is only comparable between predictions produced on the same hardware. For Musibot, it also includes network and queuing overhead.
-
-
-## Deferred items
-
-- **User documentation is missing python version specification** — there's a TODO that needs resolving. Once we know which minimal Python version we can rely on based on our dependencies, we need to put it in.
-

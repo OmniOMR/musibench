@@ -1,6 +1,6 @@
 # Setting up Musibench on your machine
 
-Requires Python to be installed (TODO: specify python version).
+Requires **Python 3.12** or newer (the version `musicdiff` 6.0 needs) and git. Ubuntu 24.04 and newer ship it as `python3`; check with `python3 --version`. Installing Musibench downloads about 400 MB of dependencies, most of it music21 and numpy.
 
 The goal is to get the `musibench` CLI working. While the package can be installed globally, it's better to install it into a virtual environment.
 
@@ -20,19 +20,32 @@ source .venv/bin/activate
 musibench --help
 ```
 
-**As a Musibench developer:** Clone the repository (or your fork of it), create a virtual environment and install the local clone into the venv in editable mode:
+To install a specific release instead of the latest commit, add its tag to the URL, e.g. `git+https://github.com/OmniOMR/musibench.git@v0.1.0` (see [Versioning and releases](versioning-and-releases.md)).
+
+**As a Musibench developer:** Clone the repository (or your fork of it), create a virtual environment with Python 3.12 and install the local clone into the venv in editable mode, with the development tools:
 
 ```bash
 # set it up
 git clone git@github.com:OmniOMR/musibench.git
 cd musibench
-python3 -m venv .venv
-.venv/bin/pip install -e .
+python3.12 -m venv .venv
+.venv/bin/pip install -e '.[dev]'
 
 # test it
 source .venv/bin/activate
 musibench --help
 ```
+
+Use Python 3.12, the lowest supported version, so that code needing something newer fails on your machine rather than in CI. The checks that CI runs (`.github/workflows/checks.yml`) are:
+
+```bash
+.venv/bin/python -m pytest
+.venv/bin/python -m ruff check .
+.venv/bin/python -m ruff format --check .
+.venv/bin/python -m mypy
+```
+
+The cloned repository is also a workspace: `datasets`, `adapters` and `predictions` are git-ignored, so you can set them up in it as described below.
 
 
 ## Setting up datasets

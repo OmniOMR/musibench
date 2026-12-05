@@ -33,6 +33,7 @@ Metrics:
 Technical documentation:
 
 - [Report structure](docs/report-structure.md)
+- [Versioning and releases](docs/versioning-and-releases.md)
 - [Rough edges](docs/rough-edges.md)
 
 
@@ -55,8 +56,8 @@ Technical documentation:
 
 ### 2. Set up the python toolchain and versioning
 
-- [ ] Set up the package, tooling, checks and versioning the same way as in [Musicorpus](https://github.com/OmniOMR/musicorpus) and [Zeus](https://github.com/OmniOMR/zeus) (see their `docs/versioning-and-releases.md`).
-- [ ] Settle the minimal python version based on the dependencies (`musicorpus`, `musibot-client`, `musicdiff`, ...; `musicdiff` 6.0 already requires Python 3.12) and resolve the TODO in [Setting up Musibench](docs/setting-up-musibench-on-your-machine.md) and in [Rough edges](docs/rough-edges.md).
+- [x] Set up the package, tooling, checks and versioning the same way as in [Musicorpus](https://github.com/OmniOMR/musicorpus) and [Zeus](https://github.com/OmniOMR/zeus) (see their `docs/versioning-and-releases.md`): `pyproject.toml` with the version from git tags, ruff, mypy, pytest, a GitHub Actions workflow, a changelog, and [Versioning and releases](docs/versioning-and-releases.md).
+- [x] Settle the minimal python version based on the dependencies (`musicorpus`, `musibot-client`, `musicdiff`, ...): Python 3.12, required by `musicdiff` 6.0; the others need 3.10 or 3.11.
 
 ### 3. Architect and implement the codebase
 

@@ -56,10 +56,13 @@ The values of every sample are also stored in the prediction's `metrics/` folder
 
 ```python
 import pandas as pd
+
 binding = "predictions/zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-135851/metrics/omr-ned__transcription.musicxml__transcription.musicxml"
 samples = pd.read_json(f"{binding}/samples.jsonl", lines=True)
 samples["NED"] = samples["values"].str["NED"]
-print(samples.sort_values("NED", ascending=False).head(10)[["page", "subdivision", "status", "NED"]])
+print(
+    samples.sort_values("NED", ascending=False).head(10)[["page", "subdivision", "status", "NED"]]
+)
 ```
 
 
