@@ -14,14 +14,18 @@ That's all. Musibench looks at which files the model produced (the outputs liste
 ```
 Evaluated zeus-ayce-2026-08-03 on UFAL.OmniOMR (test split, Staves level, 260 samples)
 
-omr-ned     gold transcription.musicxml  vs. predicted transcription.musicxml
-            omr-ned 14.21 %   notes 9.07 %   context 20.13 %   lyrics 34.96 %
-tedn        gold transcription.musicxml  vs. predicted transcription.musicxml
-            tedn 12.84 %
-ser-lmx     gold transcription.musicxml  vs. predicted transcription.lmx           (introspection)
-            ser 6.38 %
-failures    transcription.musicxml 3 (1.15 %)   transcription.lmx 0 (0.00 %)
-time        total 31 min   7.2 s per sample   (260 of 260 samples timed)
+omr-ned                gold transcription.musicxml  vs. predicted transcription.musicxml
+                       NED 14.21 %
+collabscore-edit-rate  gold transcription.musicxml  vs. predicted transcription.musicxml
+                       notes 9.07 %   context 20.13 %   lyrics 34.96 %
+tedn                   gold transcription.musicxml  vs. predicted transcription.musicxml
+                       TEDn 12.84 %
+mtn                    gold transcription.musicxml  vs. predicted transcription.musicxml
+                       TER 15.62 %   MNR 6.10 %   FPR 4.87 %   PP 93.41 %   SP 99.12 %   DP 95.30 %
+ser-lmx                gold transcription.musicxml  vs. predicted transcription.lmx   (introspection)
+                       SER 6.38 %   SER-nt 6.21 %
+failures               transcription.musicxml 3 (1.15 %)   transcription.lmx 0 (0.00 %)
+time                   total 31 min   7.2 s per sample   (260 of 260 samples timed)
 
 Report: predictions/zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-135851/reports/report.html
 ```
@@ -29,6 +33,8 @@ Report: predictions/zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-13585
 These are the dataset-level numbers, **micro-averaged**: for SER, all edits in all samples divided by all gold tokens in all samples, not an average of per-sample percentages. So a long staff weighs more than a short one. Samples the model failed on count as a 100% error (see [Metrics API](metrics-api.md#failures)).
 
 *Introspection* metrics, such as SER on LMX tokens, are meant for developing your own model, not for comparing it with others (another model may use a different tokenization). They are computed and reported, but marked as such.
+
+Each metric has a page that explains exactly what it counts and which reference implementation it follows: [OMR-NED](metrics/omr-ned.md), [CollabScore edit rates](metrics/collabscore.md), [SER](metrics/ser.md), [TEDn](metrics/tedn.md), [MTN](metrics/mtn.md).
 
 
 ## Read the report
@@ -58,13 +64,13 @@ musibench metrics
 ```
 
 ```
-METRIC            KIND           GOLD FILES                             PREDICTED FILES
-omr-ned           comparison     transcription.{musicxml,mei,krn}       transcription.{musicxml,mei,krn}
-tedn              comparison     transcription.musicxml                 transcription.musicxml
-mtn               comparison     transcription.musicxml                 transcription.musicxml
-ser-lmx           introspection  transcription.musicxml                 transcription.lmx
-map-layout        comparison     layout.json                            layout.json
-map-coco-objects  comparison     coco-object-detection.json             coco-object-detection.json
+METRIC                 KIND           GOLD FILES                          PREDICTED FILES
+omr-ned                comparison     transcription.{musicxml,mei,krn}    transcription.{musicxml,mei,krn}
+collabscore-edit-rate  comparison     transcription.{musicxml,mei,krn}    transcription.{musicxml,mei,krn}
+tedn                   comparison     transcription.musicxml              transcription.musicxml
+mtn                    comparison     transcription.{musicxml,mei}        transcription.{musicxml,mei,mtn}
+ser-lmx                introspection  transcription.musicxml              transcription.lmx
+ser-kern               introspection  transcription.krn                   transcription.krn
 ```
 
 Then name them with `--metric` (repeatable). Only these are computed, in addition to *failures* and *time*, which are always computed:

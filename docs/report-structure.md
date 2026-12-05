@@ -20,7 +20,7 @@ The sections go from the most aggregated to the most detailed:
 
 How the file is built (self-contained HTML, printed to PDF) is described in [File format](#file-format) at the end.
 
-The examples below all come from one report: the model `zeus-ayce-2026-08-03` on the `test` split of `UFAL.OmniOMR` (20 pages) at the `Staves` level (260 samples). The numbers match the example in [Evaluating a prediction](evaluating-a-prediction.md#evaluate).
+The examples below all come from one report: the model `zeus-ayce-2026-08-03` on the `test` split of `UFAL.OmniOMR` (20 pages) at the `Staves` level (260 samples). The numbers match the example in [Evaluating a prediction](evaluating-a-prediction.md#evaluate). To keep the tables narrow, the examples leave out the values of `mtn` and the `SER-nt` value of `ser-lmx`; a real report has a column for each of them.
 
 
 ## Conventions
@@ -93,14 +93,14 @@ This table is a legend for the rest of the report. It has one row per value of e
 
 | Column | Metric | Value | Gold file | Predicted file | Kind | Better | Version |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `NED` | `omr-ned` | total | `transcription.musicxml` | `transcription.musicxml` | comparison | lower | 1.0.0 |
-| `NED-n` | `omr-ned` | notes | `transcription.musicxml` | `transcription.musicxml` | comparison | lower | 1.0.0 |
-| `NED-c` | `omr-ned` | context | `transcription.musicxml` | `transcription.musicxml` | comparison | lower | 1.0.0 |
-| `NED-l` | `omr-ned` | lyrics | `transcription.musicxml` | `transcription.musicxml` | comparison | lower | 1.0.0 |
+| `NED` | `omr-ned` | NED | `transcription.musicxml` | `transcription.musicxml` | comparison | lower | 1.0.0 |
+| `CS-notes` | `collabscore-edit-rate` | notes | `transcription.musicxml` | `transcription.musicxml` | comparison | lower | 1.0.0 |
+| `CS-context` | `collabscore-edit-rate` | context | `transcription.musicxml` | `transcription.musicxml` | comparison | lower | 1.0.0 |
+| `CS-lyrics` | `collabscore-edit-rate` | lyrics | `transcription.musicxml` | `transcription.musicxml` | comparison | lower | 1.0.0 |
 | `TEDn` | `tedn` | total | `transcription.musicxml` | `transcription.musicxml` | comparison | lower | 1.0.0 |
 | `SER` | `ser-lmx` | ser | `transcription.musicxml` | `transcription.lmx` | introspection | lower | 1.0.0 |
 
-Below the table, each metric has one line that describes it, e.g. *"OMR-NED: normalized edit distance between the gold and the predicted score, computed by musicdiff. The notes/context/lyrics values count only edits of that category."* The line also says what the *size* of a sample counts for this metric (see [Samples](#samples)), e.g. *"Size: the notation size of the gold and the predicted score together."*
+Below the table, each metric has one line that describes it, e.g. *"OMR-NED: normalized edit distance between the gold and the predicted score, computed by musicdiff."* The line links to the metric's page (e.g. [OMR-NED](metrics/omr-ned.md)) and says what the *size* of a sample counts for this metric (see [Samples](#samples)), e.g. *"Size: the notation size of the gold and the predicted score together."*
 
 **Short names** — Each metric declares the short names of its values (see [Metrics API](metrics-api.md#what-a-metric-declares)). If the same metric is bound more than once, the extension of the gold file is added to tell them apart: `NED[mei]`, `NED[musicxml]`.
 
@@ -112,8 +112,8 @@ Introspection values are marked wherever they appear: the columns of introspecti
 The values of all bindings over the whole split, micro-averaged. The table has the same columns as the [Pages](#pages) and [Samples](#samples) tables. This way the split, the pages and the samples can be read with the same eyes:
 
 ```
-                    |   NED | NED-n | NED-c | NED-l |  TEDn |   SER |
-UFAL.OmniOMR, test  | 14.21 |  9.07 | 20.13 | 34.96 | 12.84 |  6.38 |
+                    |   NED | CS-notes | CS-context | CS-lyrics |  TEDn |   SER |
+UFAL.OmniOMR, test  | 14.21 |     9.07 |      20.13 |     34.96 | 12.84 |  6.38 |
 ```
 
 Below it is a coverage table. It says how many samples each predicted file and each binding actually counts. Without it, the numbers above cannot be read safely:
@@ -121,8 +121,9 @@ Below it is a coverage table. It says how many samples each predicted file and e
 ```
                          | evaluated | failed       | skipped (no gold) | no per-sample value |
 transcription.musicxml   |       260 |   3 (1.15 %) |                 0 |                     |
-  NED, NED-n, NED-c      |       260 |   3          |                 0 |                   0 |
-  NED-l                  |       260 |   3          |                 0 |                 219 |
+  NED                    |       260 |   3          |                 0 |                   0 |
+  CS-notes, CS-context   |       260 |   3          |                 0 |                   0 |
+  CS-lyrics              |       260 |   3          |                 0 |                 219 |
   TEDn                   |       260 |   3          |                 0 |                   0 |
 transcription.lmx        |       260 |   0 (0.00 %) |                 0 |                     |
   SER                    |       260 |   0          |                 0 |                   0 |
@@ -133,9 +134,10 @@ time                     | 31 min total, 7.2 s per sample, 260 of 260 timed |
 
 Every value is treated the same way, with no exceptions for particular values. A value that is a ratio (cost / normalizer) is aggregated by summing both parts over the samples (micro-averaging), and every sample takes part. A sample whose normalizer is 0 adds only its cost to the sum. It has no per-sample value of its own, because a ratio with a normalizer of 0 is undefined.
 
-`NED-l` is the typical case (assuming it is normalized like OMR-NED itself, by the gold plus the predicted size, see [Metrics API](metrics-api.md#the-notescontextlyrics-values)). Only 41 of the 260 staves have lyrics in the gold. On the other 219 the model predicted no lyrics either, so their lyrics normalizer is 0 and they have no per-sample value. Tables show `—` for them, or `FAIL` for the 2 that failed. They still take part in the split value, adding 0 to the cost and 0 to the normalizer. So the split value equals the value over the 41 staves with lyrics.
+`CS-lyrics` is the typical case. It divides the number of lyric edits by the number of gold lyrics (see [CollabScore edit rates](metrics/collabscore.md)). Only 41 of the 260 staves have lyrics in the gold. The other 219 have 0 gold lyrics, so they have no per-sample value. Tables show `—` for them, or `FAIL` for the 2 that failed. They still take part in the split value:
 
-Had the model invented lyrics on a staff without them, both the cost and the normalizer would grow by their size. That staff would get a per-sample value of 100%, and the invented lyrics would count in the split value as errors of lyrics recognition, which they are.
+- If the model predicted no lyrics on them, they add 0 edits and 0 gold lyrics. So the split value equals the value over the 41 staves with lyrics.
+- If the model invented lyrics on a staff without them, those edits are added. Invented lyrics are an error of lyrics recognition, so they count.
 
 The same applies to any other value and any other metric, e.g. SER on a staff whose gold has no tokens. The *no per-sample value* column says how many such samples there are. They are also left out of [Distributions](#distributions), which are over per-sample values.
 
@@ -165,7 +167,7 @@ min 0.00   p10 1.83   median 10.94   p90 33.52   max 100.00 (failed)
 micro-averaged over the split: 14.21 (dashed line in the chart)
 ```
 
-- The x axis is the rank of the sample. With many samples, one bar covers several samples and shows their maximum. Bars of failed samples are drawn in a different color. Samples without a per-sample value are not in the chart. The `NED-l` chart has 41 bars, one of them a failure.
+- The x axis is the rank of the sample. With many samples, one bar covers several samples and shows their maximum. Bars of failed samples are drawn in a different color. Samples without a per-sample value are not in the chart. The `CS-lyrics` chart has 41 bars, one of them a failure.
 - The chart is drawn as an inline SVG when the report is built, so it prints as it is shown.
 - The y axis always starts at 0, so that two charts can be compared by eye. It ends at the maximum value, rounded up.
 - The micro-averaged value is drawn as a dashed horizontal line. Often it lies far from the median (here 14.21 against 10.94), because long staves weigh more and failures count fully. The chart makes this visible.
@@ -179,17 +181,17 @@ All pages of the split with their values, worst first by the primary value. For 
 This is the only table that shows the full page names. Long names wrap within the column.
 
 ```
-                                      | samples | failed |   NED | NED-n | NED-c | NED-l |  TEDn |   SER |
-dd8e642f-ff62-4b2a-b5a9-640fca0b3a52_ |      20 |      2 | 31.42 | 21.97 | 41.68 |     — | 27.93 | 11.24 |
- 1bc80148-4f7e-4304-881d-0ce336584db8 |         |        |       |       |       |       |       |       |
-5c5a6d8c-b434-4496-a9ac-67d518230273_ |      15 |      1 | 24.81 | 17.30 | 30.22 | 52.47 | 22.06 |  9.83 |
- 918a0a32-43d2-4f0f-90bd-944aef42b750 |         |        |       |       |       |       |       |       |
+                                      | samples | failed |   NED | CS-notes | CS-context | CS-lyrics |  TEDn |   SER |
+dd8e642f-ff62-4b2a-b5a9-640fca0b3a52_ |      20 |      2 | 31.42 |    21.97 |      41.68 |         — | 27.93 | 11.24 |
+ 1bc80148-4f7e-4304-881d-0ce336584db8 |         |        |       |          |            |           |       |       |
+5c5a6d8c-b434-4496-a9ac-67d518230273_ |      15 |      1 | 24.81 |    17.30 |      30.22 |     52.47 | 22.06 |  9.83 |
+ 918a0a32-43d2-4f0f-90bd-944aef42b750 |         |        |       |          |            |           |       |       |
 ...
-e1543dc3-229d-43a0-9b3a-f9d17b89cf09_ |       4 |      0 |  3.09 |  1.94 |  5.03 |     — |  2.71 |  1.18 |
- f698e5a2-4628-4b63-b003-96d60565e705 |         |        |       |       |       |       |       |       |
+e1543dc3-229d-43a0-9b3a-f9d17b89cf09_ |       4 |      0 |  3.09 |     1.94 |       5.03 |         — |  2.71 |  1.18 |
+ f698e5a2-4628-4b63-b003-96d60565e705 |         |        |       |          |            |           |       |       |
 ```
 
-**Pages with `—`** — A page whose samples all have no value for a column shows `—` in it (e.g. `NED-l` on a page without lyrics). A page shows `FAIL` only if all of its samples failed. Otherwise, its value includes the failed samples as 100% errors, and the `failed` column shows how many there were.
+**Pages with `—`** — A page whose samples all have no value for a column shows `—` in it (e.g. `CS-lyrics` on a page without lyrics). A page shows `FAIL` only if all of its samples failed. Otherwise, its value includes the failed samples as 100% errors, and the `failed` column shows how many there were.
 
 **Many pages** — If there are more than 300 pages, only the 100 worst, the 100 around the median and the 100 best are shown. The rows left out are replaced by one row each: `… 412 pages left out …`. The full list is in `metrics/`, and the report links to it.
 
@@ -201,18 +203,18 @@ For the `Page` level, the `samples` column is left out, and this table is the on
 Only for a level other than `Page`. The same table as for [Pages](#pages), but per sample. The same rules for sorting and leaving rows out apply:
 
 ```
-                                    | size |   NED | NED-n | NED-c | NED-l |  TEDn |   SER |
-dd8e642f-ff6…0ce336584db8 / 7       |  184 |  FAIL |  FAIL |  FAIL |  FAIL |  FAIL |  3.91 |
-5c5a6d8c-b43…944aef42b750 / 12      |   97 |  FAIL |  FAIL |  FAIL |  FAIL |  FAIL |  5.02 |
-dd8e642f-ff6…0ce336584db8 / 15      |   61 |  FAIL |  FAIL |  FAIL |  FAIL |  FAIL |  4.37 |
-bf5ef9ce-00b…079adc124746 / 3       |  142 | 71.83 | 64.02 | 80.11 |     — | 66.29 | 28.36 |
+                                    | size |   NED | CS-notes | CS-context | CS-lyrics |  TEDn |   SER |
+dd8e642f-ff6…0ce336584db8 / 7       |  184 |  FAIL |     FAIL |       FAIL |      FAIL |  FAIL |  3.91 |
+5c5a6d8c-b43…944aef42b750 / 12      |   97 |  FAIL |     FAIL |       FAIL |      FAIL |  FAIL |  5.02 |
+dd8e642f-ff6…0ce336584db8 / 15      |   61 |  FAIL |     FAIL |       FAIL |      FAIL |  FAIL |  4.37 |
+bf5ef9ce-00b…079adc124746 / 3       |  142 | 71.83 |    64.02 |      80.11 |         — | 66.29 | 28.36 |
 ...
-1d507bc2-87e…1f616d09edf6 / 4       |   58 |  0.00 |  0.00 |  0.00 |     — |  0.00 |  0.00 |
+1d507bc2-87e…1f616d09edf6 / 4       |   58 |  0.00 |     0.00 |       0.00 |         — |  0.00 |  0.00 |
 ```
 
 A sample is shown as `page / subdivision`. The level is left out, because it is the same for the whole report.
 
-**Size** — The normalizer of the primary value in that sample (for OMR-NED, the notation size of the gold and the predicted score together, see [Metrics API](metrics-api.md#the-accumulator-interface)). It explains micro-averaging: a sample twice as large weighs twice as much in the page and split values. What the size counts depends on the metric (gold notes, gold tokens, gold boxes), and the description line of the metric in the [Metrics](#metrics) table says it.
+**Size** — The normalizer of the primary value in that sample (for OMR-NED, the notation size of the gold and the predicted score together, see [OMR-NED](metrics/omr-ned.md)). It explains micro-averaging: a sample twice as large weighs twice as much in the page and split values. What the size counts depends on the metric (gold notes, gold tokens, gold boxes), and the description line of the metric in the [Metrics](#metrics) table says it.
 
 Note that SER is not `FAIL` in the failed rows: the model produced `transcription.lmx` but not `transcription.musicxml` there. Failures are counted per predicted file.
 
@@ -223,8 +225,8 @@ Three best, three median and three worst samples by the primary value. Each one 
 
 ```
 +-----------------------------------------------------------------------------+
-| WORST 1 of 3   bf5ef9ce-00b…079adc124746 / 3   (link to pages/, metrics/)   |
-| NED 71.83  NED-n 64.02  NED-c 80.11  TEDn 66.29  SER 28.36  size 142  2.9 s |
+| WORST 1 of 3   bf5ef9ce-00b…079adc124746 / 3   (link to pages/)             |
+| NED 71.83  CS-notes 64.02  CS-context 80.11  TEDn 66.29  SER 28.36  2.9 s   |
 |                                                                             |
 | input image.jpg                                                             |
 | +-------------------------------------------------------------------------+ |
@@ -252,7 +254,7 @@ Three best, three median and three worst samples by the primary value. Each one 
 
 **What a card shows** depends on the files of the primary binding. The rendering is provided by the metric (see [Report support](metrics-api.md#report-support) in Metrics API):
 
-- *Transcription metrics* (OMR-NED, TEDn, MTN): the input image, and the gold and predicted scores rendered one below the other. For OMR-NED, `musicdiff` marks the differences itself (`Visualization.mark_diffs` colors the edited notes red and attaches a text label like *"changed pitch"*, in both scores). The marked music21 scores are written to MusicXML, which keeps the colors, and rendered to PNG with MuseScore, using the MuseScore utilities of the LMX library. The one-line summary of the edits comes from `musicdiff`'s text output. TEDn and MTN show the two renderings without marks, unless their implementations offer something similar.
+- *Transcription metrics* (OMR-NED, TEDn, MTN): the input image, and the gold and predicted scores rendered one below the other. For OMR-NED and the CollabScore edit rates, `musicdiff` marks the differences itself (`Visualization.mark_diffs` colors the edited notes red and attaches a text label like *"changed pitch"*, in both scores). The marked music21 scores are written to MusicXML, which keeps the colors, and rendered to PNG with MuseScore, using the MuseScore utilities of the LMX library. The one-line summary of the edits comes from `musicdiff`'s text output. TEDn and MTN show the two renderings without marks, unless their implementations offer something similar.
 - *Detection metrics* (mAP for layout and objects): the input image with boxes drawn over it, in three colors: matched, missed gold box (false negative), extra predicted box (false positive).
 - *Sequence metrics* (SER for LMX): the gold and predicted token sequences aligned one above the other, with the edits highlighted.
 
@@ -276,7 +278,7 @@ eighth         |       6884 |         301 |      22 |       30 |    5.13 % |
 
 The table is sorted by the number of edits, and *edit rate* is edits divided by gold count. Tokens that occur only in the prediction have no gold count and are listed separately.
 
-**OMR-NED: edits by kind** — the number and cost of edits grouped by what was edited (pitch, duration, accidental, beam, clef, key, time, lyric syllable). This tells the reader where the `NED-n` and `NED-c` numbers come from.
+**OMR-NED: edits by kind** — the edit distance of the split broken down by `musicdiff`'s own categories (wrong pitch, wrong duration, wrong accidental, wrong beam, wrong clef, wrong lyric, …). It shows which kind of error costs the model the most.
 
 **mAP for layout and objects: per class** — AP50 and AP50-95 for each class, with the gold count, so that a poor rare class is not hidden by the mean.
 
