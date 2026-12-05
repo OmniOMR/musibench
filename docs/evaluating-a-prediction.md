@@ -15,12 +15,12 @@ That's all. Musibench looks at which files the model produced (the outputs liste
 Evaluated zeus-ayce-2026-08-03 on UFAL.OmniOMR (test split, Staves level, 260 samples)
 
 omr-ned     gold transcription.musicxml  vs. predicted transcription.musicxml
-            omr-ned 14.2 %   notes 9.1 %   context 20.1 %   lyrics 35.0 %
+            omr-ned 14.21 %   notes 9.07 %   context 20.13 %   lyrics 34.96 %
 tedn        gold transcription.musicxml  vs. predicted transcription.musicxml
-            tedn 12.8 %
+            tedn 12.84 %
 ser-lmx     gold transcription.musicxml  vs. predicted transcription.lmx           (introspection)
-            ser 6.4 %
-failures    transcription.musicxml 3 (1.2 %)   transcription.lmx 0 (0.0 %)
+            ser 6.38 %
+failures    transcription.musicxml 3 (1.15 %)   transcription.lmx 0 (0.00 %)
 time        total 31 min   7.2 s per sample   (260 of 260 samples timed)
 
 Report: predictions/zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-135851/reports/report.html
@@ -36,13 +36,15 @@ These are the dataset-level numbers, **micro-averaged**: for SER, all edits in a
 Open `reports/report.html` in the prediction folder in your browser. It goes from the most aggregated to the most detailed:
 
 1. **Summary** — the numbers above, plus how many samples failed and how many had no gold data for a metric.
-2. **Distributions** — for each metric, the median, the 10th and 90th percentile, the minimum and maximum over the per-sample values, and a histogram. The dataset-level number is micro-averaged, while these are per sample, so the median can differ noticeably from it.
-3. **Pages** — every page with its values, worst first. For a staff-level prediction, a page's value is aggregated over its staves (micro-averaged again), and clicking the page lists its staves.
+2. **Distributions** — for each metric, a chart of the per-sample values, with the median and the extremes. The dataset-level number is micro-averaged, while these are per sample, so the median can differ noticeably from it.
+3. **Pages** — every page with its values, worst first. For a staff-level prediction, a page's value is aggregated over its staves (micro-averaged again), and a second table lists all the staves.
 4. **Samples to look at** — the best, the median and the worst samples, each with its image, the gold and the predicted transcription rendered side by side, and what the metric found wrong (e.g. which notes were edited).
 5. **Metric-specific analyses** — e.g. for SER, which tokens are most often involved in edits.
 6. **Failures** — the samples with a missing or unparseable output, with the error the model reported (from `execution.json`).
 
 Every sample in the report links to its folder in the prediction's `pages/`, so when something looks odd, you can open the predicted files themselves.
+
+The report is a single HTML file with everything embedded, so you can send it to someone as it is. If Chromium is installed, Musibench also prints it to `reports/report.pdf`. [Report structure](report-structure.md) describes every section in detail.
 
 The values of every sample are also stored in the prediction's `metrics/` folder, in a form meant to be read by programs, if you want to do your own analysis (see [Prediction folder structure](prediction-folder-structure.md#metrics)).
 
