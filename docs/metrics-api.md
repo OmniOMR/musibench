@@ -6,11 +6,11 @@ This page defines what a *Metric* (see [Domain model](domain-model.md)) must pro
 ## What a metric declares
 
 - **Name** — specific to the representation it compares: `ser-lmx`, `omr-ned`, `map-layout`, `map-coco-objects`. Never just `ser` or `recall`.
-- **Implementation version** — bumped whenever the computed values may change, including changes in dependencies that affect the result (e.g. a new `musicdiff` or LMX version). Stored with every result, so stale results can be detected and comparisons refuse to mix versions.
-- **Kind** — `comparison` (meant for comparing models, shown in comparisons by default) or `introspection` (meant for developing one model, e.g. SER for LMX).
+- **Implementation version** — bumped whenever the computed values may change, including changes in dependencies that affect the result (e.g. a new `musicdiff` or LMX version). Stored with every result and shown in reports, so stale results can be detected, and so that two reports can be checked to use the same versions before their numbers are compared.
+- **Kind** — `comparison` (meant for comparing models with each other, e.g. in papers) or `introspection` (meant for developing one model, e.g. SER for LMX). Reports mark introspection values, and never sort by them when a comparison value exists.
 - **Accepted files** — gold file names and predicted file names it can compare. E.g. OMR-NED accepts `transcription.musicxml`, `transcription.mei` and `transcription.krn` on both sides, in any combination. The concrete pair is chosen per evaluation by a *MetricBinding*.
 - **Value names** — the named numbers it yields. One computation may yield several values, so that expensive computations run once (the CollabScore edit rates yield the notes, context and lyrics rates from one `musicdiff` run; MTN yields six values from one matching).
-- **Short names** — one per value, used as column names in reports and comparisons: `NED`, `CS-lyrics`, `SER`, `MTN-TER`. See [Report structure](report-structure.md#metrics).
+- **Short names** — one per value, used as column names in reports: `NED`, `CS-lyrics`, `SER`, `MTN-TER`. See [Report structure](report-structure.md#metrics).
 - **Direction** — for each value, whether lower or higher is better. Reports use it to sort worst first.
 - **Description** — one sentence on what the metric measures, and what the *size* of a sample means for it (its normalizer: gold tokens, gold notes, gold tree nodes). Shown in the legend of every report.
 

@@ -15,14 +15,12 @@ musibench/
 ├── adapters/                   (your scripts wrapping local models, see below)
 │   ├── zeus.sh
 │   └── ...
-├── predictions/                (one folder per Prediction)
-│   ├── zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-135851/
-│   └── ...
-└── comparisons/                (one folder per Comparison)
+└── predictions/                (one folder per Prediction)
+    ├── zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-135851/
     └── ...
 ```
 
-The `adapters` folder holds the scripts that adapt your local models to Musibench (see [Performing prediction with local models](performing-prediction-with-local-models.md)). Musibench only runs them when you name them in a command. `datasets`, `adapters`, `predictions` and `comparisons` are all git-ignored, so a clone of the Musibench repository can be used as a workspace without committing any of them.
+The `adapters` folder holds the scripts that adapt your local models to Musibench (see [Performing prediction with local models](performing-prediction-with-local-models.md)). Musibench only runs them when you name them in a command. `datasets`, `adapters` and `predictions` are all git-ignored, so a clone of the Musibench repository can be used as a workspace without committing any of them.
 
 
 ## One prediction
@@ -113,7 +111,7 @@ This file is a Musibench convention, not a part of the Musicorpus specification:
 
 ### `metrics/`
 
-TODO: Specify. The intent: one subfolder per *MetricBinding* (e.g. `omr-ned__transcription.mei__transcription.musicxml/`), with a file describing the binding and metric implementation version, a per-sample file (one line per sample: sample ID, metric state, values, link to diagnostics) and an aggregates file (values per page and for the whole split). Must be easy to read from a program — reports and comparisons are built only from these files.
+TODO: Specify. The intent: one subfolder per *MetricBinding* (e.g. `omr-ned__transcription.mei__transcription.musicxml/`), with a file describing the binding and metric implementation version, a per-sample file (one line per sample: sample ID, metric state, values, link to diagnostics) and an aggregates file (values per page and for the whole split). Must be easy to read from a program — reports are built only from these files.
 
 
 ### `reports/`

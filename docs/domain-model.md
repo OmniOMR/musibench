@@ -25,11 +25,10 @@ classDiagram
     class MetricBinding
     class MetricValue
     class Report
-    class Comparison
 
     %% Each edge is written with the upper concept on the left,
     %% so the layout reads top-down: gold data and models first,
-    %% then prediction, then evaluation, then comparison.
+    %% then prediction, then evaluation.
 
     %% gold data
     Dataset "1" *-- "*" DatasetSplit
@@ -53,9 +52,6 @@ classDiagram
     Evaluation "1" *-- "*" Report
     Sample "*" <-- "*" SampleGroup
     SampleGroup "1" <-- "*" MetricValue
-
-    %% comparison
-    Evaluation "2..*" <-- "*" Comparison
 ```
 
 > **Reading the diagram:** a diamond marks the owner: the class at the diamond end is composed of the class at the other end. A plain arrow marks a reference: the class at the arrowhead is referred to by the class at the other end. Upper concepts are placed above the concepts that depend on them.
@@ -106,5 +102,3 @@ These are recorded in the `prediction.json` manifest in the prediction folder. T
 **MetricValue** is the result of one *MetricBinding* on one *SampleGroup*, owned by that *MetricBinding*: the metric's state plus the named values derived from it. Per-sample values may also carry diagnostics (e.g. the edit script) used by *Reports*.
 
 **Report** is a human-readable document (HTML or PDF) arranging all the computed *MetricValues* in an understandable form (starting with aggregates, looking at per-sample results, then median, extremes, visualizations).
-
-**Comparison** puts side by side two or more *Evaluations* that are compatible: same dataset name and major version, same split, same *SubdivisionLevel*, and the same *MetricBindings* computed with the same metric versions. It produces a table of split-level values (comparison metrics only, by default) and, because samples are aligned, the per-sample differences between models (where does model A beat model B the most). It only reads existing *Evaluations*; it computes nothing new.

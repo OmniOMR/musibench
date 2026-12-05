@@ -117,4 +117,4 @@ The report is then rebuilt from all metrics computed so far. Use `--recompute` t
 **A metric says the prediction cannot be parsed** — that sample counts as a failure. Open the predicted file in `pages/` (the report links to it); often it is a model output that is valid text but invalid notation.
 
 
-Next, compare your model with others (TODO: link the "Comparing predictions" guide once written).
+To compare your model with another one, evaluate both on the same dataset, split and level, and open their reports side by side. Their numbers are comparable when both used the same metrics with the same metric versions (listed in the [Metrics](report-structure.md#metrics) table of each report).

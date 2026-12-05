@@ -92,7 +92,7 @@ Network trouble (a dropped connection, a restarting deployment, a busy server an
 | `--dataset` | Folder name of the dataset in `datasets/`, e.g. `UFAL.OmniOMR`. |
 | `--split` | Split to predict. Default `test`. |
 | `--splits-file` | Splits file in the dataset root. Default `splits.json`. |
-| `--model` | Name of the model in reports, comparisons and the prediction folder name. Default `{pipeline name}-{version}`, e.g. `mzk-page-2`. |
+| `--model` | Name of the model in reports and the prediction folder name. Default `{pipeline name}-{version}`, e.g. `mzk-page-2`. |
 | `--level` | Only needed for pipelines that accept several subdivision levels, to choose one. Otherwise it is read from the signature. |
 | `--concurrency` | How many samples are processed by Musibot at once. Default 4. Ask the administrator how many workers the deployment has; more samples in flight than workers only makes the queue longer. |
 

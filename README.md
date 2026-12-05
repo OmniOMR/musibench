@@ -11,7 +11,6 @@ User documentation:
 - [Performing prediction with local models](docs/performing-prediction-with-local-models.md)
 - [Performing prediction with Musibot](docs/performing-prediction-with-musibot.md)
 - [Evaluating a prediction](docs/evaluating-a-prediction.md)
-- Comparing predictions
 
 Design:
 
@@ -41,8 +40,6 @@ Technical documentation:
 
 ### 1. Finalize the documentation and specify all formats
 
-- [ ] Write the **Comparing predictions** user guide: `musibench compare`, the compatibility check (dataset name and major version, split, level, metric bindings and versions), the table of split-level values, per-sample differences, introspection metrics left out by default. Then link it from the README and from [Evaluating a prediction](docs/evaluating-a-prediction.md).
-- [ ] Specify the `comparisons/` folder structure (one folder per *Comparison*, its naming, what it contains).
 - [ ] Specify the `metrics/` folder format in [Prediction folder structure](docs/prediction-folder-structure.md#metrics): per-binding subfolder, binding and metric version file, per-sample file (sample ID, state, values, diagnostics), aggregates file (per page, whole split).
 - [ ] Decide how evaluation detects that a prediction changed since it was evaluated (e.g. a fingerprint of `pages/`), as promised in [Evaluating again](docs/evaluating-a-prediction.md#evaluating-again).
 - [x] Specify the `reports/` folder beyond `report.html` (assets, PDF export), see [Report structure](docs/report-structure.md#file-format).

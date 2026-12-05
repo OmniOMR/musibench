@@ -17,7 +17,7 @@ What differs between them is the architecture of their OMR system. It differs in
 
 ## Comparison usecase
 
-If the researcher wants to compare their model with some other model, they choose a dataset to do the comparison on, an encoding that both models can produce, a metric that both models support, and a subdivision level that both models support. Musibench then computes the metric aggregated over the dataset to give a single number for each model, and shows where (on which samples) one model beats the other.
+If the researcher wants to compare their model with some other model, they choose a dataset to do the comparison on, an encoding that both models can produce, a metric that both models support, and a subdivision level that both models support. Musibench computes the metric aggregated over the dataset to give a single number for each model, in each model's report. The researcher compares the reports side by side. (A dedicated comparison of two models, showing on which samples one beats the other, is deferred to v2, see [Rough edges](rough-edges.md#v2-features).)
 
 The chosen subdivision and metric will depend on the model architecture and purpose. Here are some examples:
 

@@ -132,7 +132,7 @@ Musibench's batch size only decides how many samples one call gets. How your mod
 
 | Option | Meaning |
 | --- | --- |
-| `--model` | Name of the model, including its version, e.g. `zeus-ayce-2026-08-03`. It appears in reports and comparisons and starts the prediction folder name, so make it specific and path-safe (letters, digits, `-`, `_`, `.`). |
+| `--model` | Name of the model, including its version, e.g. `zeus-ayce-2026-08-03`. It appears in reports and starts the prediction folder name, so make it specific and path-safe (letters, digits, `-`, `_`, `.`). |
 | `--dataset` | Folder name of the dataset in `datasets/`, e.g. `UFAL.OmniOMR`. |
 | `--split` | Split to predict. Default `test`. |
 | `--splits-file` | Splits file in the dataset root. Default `splits.json`. |

@@ -11,7 +11,7 @@ Known simplifications and gaps in the current design. They are deliberately defe
 
 - **Grouping samples by page metadata** — aggregating metrics per `clarity`, `production`, `notation_complexity` etc. from `metadata.json` (the Musicorpus specification explicitly intends `clarity` for this). Few datasets provide it (OmniOMR, Dolores), so it is a nice-to-have. *SampleGroup* is generic, so this is a new kind of group, not a redesign.
 
-- **Statistical tests in comparisons** — e.g. paired bootstrap over aligned samples to tell whether a difference between two models is significant. The first version of *Comparison* only shows values and per-sample differences.
+- **Comparisons of predictions** — a `musibench compare` command putting two or more compatible evaluations side by side (same dataset major version, split, level, metric bindings and metric versions): a table of split-level values, and the per-sample differences between models (where model A beats model B the most), possibly with statistical tests (e.g. paired bootstrap over aligned samples). Dropped from v1 to keep the scope small: for now, open the two reports side by side. Nothing in v1 prevents adding it: it would only read the `metrics/` folders of existing evaluations.
 
 
 ## Known caveats
