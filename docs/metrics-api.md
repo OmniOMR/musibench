@@ -26,7 +26,7 @@ def finalize(state: State) -> dict[str, float | None]
 def size(state: State) -> float
 ```
 
-- **`evaluate_sample`** compares one sample. `pred` is `None` when the predicted file is missing. Diagnostics are an optional per-sample artifact used by reports (e.g. the edit script, matched/unmatched boxes).
+- **`evaluate_sample`** compares one sample. `pred` is `None` when the predicted file is missing. Diagnostics are an optional per-sample artifact used by reports (e.g. the edit script, matched/unmatched boxes). Both the state and the diagnostics must be JSON-serializable, because they are stored in the prediction's [`metrics/`](prediction-folder-structure.md#metrics) folder. Each metric's page lists the fields of its state.
 - **`merge`** combines states of many samples.
 - **`finalize`** turns a state into the named values. A ratio value is `None` when its normalizer is 0 (see [Samples without gold](#samples-without-gold)).
 - **`size`** returns the normalizer of the first value (gold tokens; for OMR-NED the notation size of the gold and the predicted score together; gold tree nodes). Reports show it per sample and use it to break ties, so the reader sees how much a sample weighs in micro-averaging.

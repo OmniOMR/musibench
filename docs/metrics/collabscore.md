@@ -47,7 +47,7 @@ Some consequences of this definition, which Musibench keeps so that its numbers 
 
 ## Aggregation
 
-The state of a sample is, for each category, *(number of operations, number of gold objects)*. A page or a split sums both and divides once (micro-averaging).
+The state of a sample is, for each category, *(number of operations, number of gold objects)*, stored in [`metrics/`](../prediction-folder-structure.md#samplesjsonl) as `{"notes": {"operations": 7, "gold": 81}, "context": {"operations": 1, "gold": 6}, "lyrics": {"operations": 0, "gold": 0}}`. A page or a split sums both and divides once (micro-averaging).
 
 The CollabScore repository computes the rates **per score only** and has no dataset-level value. Musibench's per-sample values are equal to CollabScore's when a sample is a whole score. The page-level and split-level values are Musibench's extension, computed the same way as for every other metric.
 

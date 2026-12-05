@@ -52,7 +52,15 @@ Every sample in the report links to its folder in the prediction's `pages/`, so 
 
 The report is a single HTML file with everything embedded, so you can send it to someone as it is. If Chromium is installed, Musibench also prints it to `reports/report.pdf`. [Report structure](report-structure.md) describes every section in detail.
 
-The values of every sample are also stored in the prediction's `metrics/` folder, in a form meant to be read by programs, if you want to do your own analysis (see [Prediction folder structure](prediction-folder-structure.md#metrics)).
+The values of every sample are also stored in the prediction's `metrics/` folder, in a form meant to be read by programs, if you want to do your own analysis (see [Prediction folder structure](prediction-folder-structure.md#metrics)). For example, with pandas:
+
+```python
+import pandas as pd
+binding = "predictions/zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-135851/metrics/omr-ned__transcription.musicxml__transcription.musicxml"
+samples = pd.read_json(f"{binding}/samples.jsonl", lines=True)
+samples["NED"] = samples["values"].str["NED"]
+print(samples.sort_values("NED", ascending=False).head(10)[["page", "subdivision", "status", "NED"]])
+```
 
 
 ## Choose the metrics yourself
@@ -94,7 +102,9 @@ Evaluation is incremental. Running `musibench evaluate` again computes only what
 
 - metrics you have not computed for this prediction yet (so you can add a metric later without waiting for the others again),
 - metrics whose implementation changed since (a new Musibench version may fix a metric; old values are never silently mixed with new ones),
-- everything, if the prediction itself changed (e.g. you resumed an interrupted prediction).
+- samples whose predicted or gold files changed since (e.g. you resumed an interrupted prediction, or updated the dataset to a minor version with fixed annotations). Musibench keeps a fingerprint of both files of every sample, so it recomputes only those samples.
+
+An evaluation that was interrupted continues from the samples already computed.
 
 The report is then rebuilt from all metrics computed so far. Use `--recompute` to compute everything from scratch anyway.
 

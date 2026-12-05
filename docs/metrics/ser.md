@@ -26,7 +26,7 @@ Insertions count as errors but add nothing to the number of gold tokens. So a mo
 
 ## Aggregation
 
-The state of a sample is *(edits, gold tokens)*. A page or a split sums both and divides once:
+The state of a sample is *(edits, gold tokens)*, stored in [`metrics/`](../prediction-folder-structure.md#samplesjsonl) as `{"edits": 9, "gold_tokens": 141}`. `ser-lmx` stores the same pair for `SER-nt` under `"no_tuplets"`. A page or a split sums both and divides once:
 
 ```
 SER = Σ edits / Σ gold tokens

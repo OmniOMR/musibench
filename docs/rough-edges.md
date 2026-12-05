@@ -25,4 +25,3 @@ Known simplifications and gaps in the current design. They are deliberately defe
 
 - **User documentation is missing python version specification** — there's a TODO that needs resolving. Once we know which minimal Python version we can rely on based on our dependencies, we need to put it in.
 
-- **`metrics/` folder format** — sketched in [Prediction folder structure](prediction-folder-structure.md), to be specified once the first metric is implemented.

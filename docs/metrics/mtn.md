@@ -43,6 +43,8 @@ For the onset, COMREF truncates the difference to an integer before comparing it
 
 COMREF already accumulates everything over measures and divides at the end (`Evaluator` keeps running sums). Musibench does the same with samples. The state of a sample is the sums of its measures: tree edits, gold nodes, gold notes, predicted notes, unmatched gold notes, unmatched predicted notes, matched notes, and matched notes with the right pitch, staff and onset. A page or a split sums them and computes the values from the sums. So the value over a split is the value COMREF would report for all of its files evaluated at once.
 
+In [`metrics/`](../prediction-folder-structure.md#samplesjsonl), the state is stored as `{"tree_edits", "gold_nodes", "gold_notes", "predicted_notes", "unmatched_gold_notes", "unmatched_predicted_notes", "matched_notes", "correct_pitch", "correct_staff", "correct_onset", "pitch_shift", "staff_shift", "onset_shift"}`, all of them sums (the onset shift as a fraction string, e.g. `"3/8"`, to stay exact). The per-token counts of tier 1 are stored in the sample's diagnostics.
+
 The per-token precision and recall (tier 1) and the average pitch, staff and onset shifts are not values in tables. They are shown in the report's metric-specific analysis.
 
 

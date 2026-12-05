@@ -39,7 +39,7 @@ Because the predicted score is part of the normalizer, OMR-NED is never above 10
 
 ## Aggregation
 
-The state of a sample is *(edit distance, gold notation size, predicted notation size)*. A page or a split sums the three numbers and divides once:
+The state of a sample is *(edit distance, gold notation size, predicted notation size)*, stored in [`metrics/`](../prediction-folder-structure.md#samplesjsonl) as `{"edit_distance": 102, "gold_size": 90, "predicted_size": 52}`. A page or a split sums the three numbers and divides once:
 
 ```
 NED = Σ edit distance / (Σ gold size + Σ predicted size)

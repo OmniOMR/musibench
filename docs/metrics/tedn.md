@@ -40,7 +40,7 @@ OLiMPiC also has an `lmx` flavor, which removes directions, barlines and harmony
 
 ## Aggregation
 
-The state of a sample is *(edit cost, gold cost)*. A page or a split sums both and divides once:
+The state of a sample is *(edit cost, gold cost)*, stored in [`metrics/`](../prediction-folder-structure.md#samplesjsonl) as `{"edit_cost": 37, "gold_cost": 288}`. A page or a split sums both and divides once:
 
 ```
 TEDn = Σ edit cost / Σ gold cost

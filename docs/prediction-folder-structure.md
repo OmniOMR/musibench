@@ -37,7 +37,7 @@ zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-135851/
 │   │       │   └── execution.json
 │   │       └── 4/ ...
 │   └── ...
-├── metrics/                    (dense, machine-readable metric results)
+├── metrics/                    (machine-readable metric results, see below)
 └── reports/                    (human-readable reports)
 ```
 
@@ -111,7 +111,139 @@ This file is a Musibench convention, not a part of the Musicorpus specification:
 
 ### `metrics/`
 
-TODO: Specify. The intent: one subfolder per *MetricBinding* (e.g. `omr-ned__transcription.mei__transcription.musicxml/`), with a file describing the binding and metric implementation version, a per-sample file (one line per sample: sample ID, metric state, values, link to diagnostics) and an aggregates file (values per page and for the whole split). Must be easy to read from a program — reports are built only from these files.
+The computed metric results, in a form meant to be read by programs. [Reports](report-structure.md) are built only from these files (with `prediction.json`, the `execution.json` files, and the gold and predicted files for the sample previews). Your own analysis can read them too.
+
+One subfolder per *MetricBinding*:
+
+```
+metrics/
+├── omr-ned__transcription.musicxml__transcription.musicxml/
+│   ├── binding.json            (what was computed, with which version, and its value names)
+│   ├── samples.jsonl           (one line per sample: status, state, values, fingerprints)
+│   ├── aggregates.json         (state and values per page and for the whole split)
+│   └── diagnostics/            (optional, per-sample details for reports, mirrors pages/)
+│       └── {page name}/
+│           └── Staves/
+│               └── 7/
+│                   └── diagnostics.json
+├── collabscore-edit-rate__transcription.musicxml__transcription.musicxml/
+├── ser-lmx__transcription.musicxml__transcription.lmx/
+├── failures__transcription.musicxml/
+├── failures__transcription.lmx/
+└── time/
+```
+
+**Folder names** are `{metric}__{gold file}__{predicted file}`. The pseudo-metric *failures* has no gold file and one folder per predicted file (`failures__{predicted file}`), and *time* has one folder for the whole prediction (`time`). As with the prediction folder, the name is only for humans; `binding.json` is authoritative.
+
+Each binding folder is written and replaced on its own, so evaluating with one more metric adds a folder and leaves the others untouched (see [Evaluating again](evaluating-a-prediction.md#evaluating-again)).
+
+All files are UTF-8 JSON. Values are always stored as plain numbers in their unit (`0.1421`, not `14.21` or `"14.21 %"`); formatting is up to the reader.
+
+
+#### `binding.json`
+
+```json
+{
+    "metric": "omr-ned",
+    "metric_version": "1.0.0",
+    "kind": "comparison",
+    "gold_file": "transcription.musicxml",
+    "predicted_file": "transcription.musicxml",
+    "description": "Normalized edit distance between the gold and the predicted score, computed by musicdiff.",
+    "size_description": "notation size of the gold and the predicted score together",
+    "values": [
+        {"name": "NED", "short_name": "NED", "unit": "fraction", "better": "lower"}
+    ],
+    "dependencies": {"musicdiff": "6.0"},
+    "musibench_version": "0.1.0",
+    "evaluated_at": "2026-12-05T09:12:40Z",
+    "complete": true
+}
+```
+
+- **`metric`**, **`metric_version`**: The metric's name and implementation version (see [Metrics API](metrics-api.md#what-a-metric-declares)). A binding whose version differs from the installed metric is stale.
+- **`kind`**: `comparison` or `introspection`.
+- **`gold_file`**, **`predicted_file`**: The files the binding compares. `gold_file` is `null` for *failures* and *time*; `predicted_file` is `"execution.json"` for *time*.
+- **`description`**, **`size_description`**, **`values`**: What the report's [Metrics](report-structure.md#metrics) legend shows. Each value has its `name` (the key in `values` below), `short_name` (the report's column name), `unit` (`fraction`, `seconds` or `count`) and `better` (`lower` or `higher`). Their order is the order of the report's columns.
+- **`dependencies`**: Versions of the libraries the result depends on, for the record. A change that alters results is also a new `metric_version`.
+- **`evaluated_at`**: When the binding was last (re)computed.
+- **`complete`**: `false` while the evaluation is running or after it was interrupted. Then `samples.jsonl` may lack some samples and `aggregates.json` may be missing. The next `musibench evaluate` continues from the samples already there.
+
+
+#### `samples.jsonl`
+
+One JSON object per line, one line per sample that should have been predicted (as decided from gold, see *Sample* in [Domain model](domain-model.md)), sorted by page name and then by subdivision. Lines are shown wrapped here:
+
+```json
+{"page": "bf5ef9ce-00ba-4c9f-bbb3-57e542354222_7fd45f59-d281-42ad-b2b4-079adc124746", "subdivision": "3",
+ "status": "ok", "reason": null, "error": null,
+ "state": {"edit_distance": 102, "gold_size": 90, "predicted_size": 52},
+ "values": {"NED": 0.7183}, "size": 142,
+ "diagnostics": "diagnostics/bf5ef9ce-00ba-4c9f-bbb3-57e542354222_7fd45f59-d281-42ad-b2b4-079adc124746/Staves/3/diagnostics.json",
+ "gold_sha256": "9f2c…", "predicted_sha256": "41d7…"}
+{"page": "dd8e642f-ff62-4b2a-b5a9-640fca0b3a52_1bc80148-4f7e-4304-881d-0ce336584db8", "subdivision": "7",
+ "status": "failed", "reason": "cannot parse", "error": "XML syntax error: mismatched tag <measure> at line 412",
+ "state": {"edit_distance": 184, "gold_size": 184, "predicted_size": 0},
+ "values": {"NED": 1.0}, "size": 184, "diagnostics": null,
+ "gold_sha256": "c03e…", "predicted_sha256": "77ab…"}
+```
+
+- **`page`**, **`subdivision`**: The sample. `subdivision` is `null` at the `Page` level. The level is the prediction's `subdivision_level`.
+- **`status`**: `ok`, `failed` (the predicted file is missing or cannot be parsed) or `skipped` (the gold file is missing, see [Metrics API](metrics-api.md#samples-without-gold)).
+- **`reason`**: `null` for `ok`; `missing file` or `cannot parse` for `failed`; `no gold` for `skipped`.
+- **`error`**: For `cannot parse`, the error message of the metric. `null` otherwise.
+- **`state`**: The metric's state of this sample, as defined on the metric's page (e.g. [OMR-NED](metrics/omr-ned.md#aggregation)). A failed sample has the state of an empty prediction, so it can be merged like any other. A skipped sample has `null`, and is not merged.
+- **`values`**: `finalize` of the state. A value is `null` when it has nothing to measure (see [Metrics API](metrics-api.md#samples-without-gold)). All values are `null` for a skipped sample.
+- **`size`**: `size` of the state (see [Metrics API](metrics-api.md#the-accumulator-interface)). `null` for a skipped sample.
+- **`diagnostics`**: Path of the sample's diagnostics file, relative to the binding folder, or `null` if the metric produced none.
+- **`gold_sha256`**, **`predicted_sha256`**: SHA-256 of the gold and the predicted file at the time of evaluation, `null` for a file that does not exist. When either changes (a resumed prediction, a fixed annotation in a new minor version of the dataset), the next `musibench evaluate` recomputes this sample. Hashing the files is cheap compared to any metric.
+
+The pseudo-metrics have the same lines. For *failures*, the state is `{"failed": 0 or 1}`, the reason is that of the first binding that failed on the file, and `error` combines the error from `execution.json` with the parse errors of all bindings reading the file (`{"execution": "...", "omr-ned": "...", "tedn": "..."}`). For *time*, the state is `{"seconds": 1.73}` (`null` if unknown) and `predicted_sha256` is the hash of `execution.json`.
+
+
+#### `aggregates.json`
+
+The merged states and their values, for every page and for the whole split. Written last, when all samples are done:
+
+```json
+{
+    "split": {
+        "samples": 260, "ok": 257, "failed": 3, "skipped": 0,
+        "no_value": {"NED": 0},
+        "state": {"edit_distance": 9431, "gold_size": 38722, "predicted_size": 27648},
+        "values": {"NED": 0.1421},
+        "distribution": {
+            "NED": {"min": 0.0, "p10": 0.0183, "median": 0.1094, "p90": 0.3352, "max": 1.0}
+        }
+    },
+    "pages": [
+        {
+            "page": "dd8e642f-ff62-4b2a-b5a9-640fca0b3a52_1bc80148-4f7e-4304-881d-0ce336584db8",
+            "samples": 20, "ok": 18, "failed": 2, "skipped": 0,
+            "no_value": {"NED": 0},
+            "state": {"edit_distance": 1043, "gold_size": 1840, "predicted_size": 1480},
+            "values": {"NED": 0.3142},
+            "distribution": {
+                "NED": {"min": 0.0312, "p10": 0.0587, "median": 0.2265, "p90": 1.0, "max": 1.0}
+            }
+        }
+    ]
+}
+```
+
+- **`samples`**, **`ok`**, **`failed`**, **`skipped`**: Counts of the group's samples by status.
+- **`no_value`**: For each value, how many evaluated (`ok` or `failed`) samples have `null` for it. This is the report's *no per-sample value* column.
+- **`state`**, **`values`**: `merge` of the states of the group's `ok` and `failed` samples, and `finalize` of it: the micro-averaged values.
+- **`distribution`**: For each value, statistics over the per-sample values that are not `null`: minimum, 10th percentile, median, 90th percentile and maximum. Percentiles use linear interpolation between the closest ranks (as `numpy.percentile` does by default).
+
+Pages are listed in the order of `samples.jsonl`. At the `Page` level, each page is one sample, and its entry repeats that sample's values.
+
+
+#### `diagnostics/`
+
+Optional. Per-sample details that the metric's report support uses (see [Report support](metrics-api.md#report-support)): e.g. the list of edit operations with their location for OMR-NED, the aligned token sequences for SER, the per-token counts for MTN. The folders mirror `pages/`, with one `diagnostics.json` per sample. Their content is defined by each metric and is not meant to be stable between metric versions.
+
+Renderings (images of scores) are not stored here. They are made when the report is built, and only for the samples the report shows.
 
 
 ### `reports/`
