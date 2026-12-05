@@ -115,7 +115,7 @@ The report is then rebuilt from all metrics computed so far. Use `--recompute` t
 | --- | --- |
 | `--metric` | Metric to compute, as `metric`, `metric:gold-file` or `metric:gold-file:predicted-file`. Repeatable. Default: all metrics that apply. |
 | `--recompute` | Compute everything again, even what is already up to date. |
-| `--jobs` | How many samples are evaluated in parallel. Default: the number of CPU cores. Some metrics are slow (OMR-NED can take seconds per page), so this matters on large datasets. |
+| `--jobs` | How many samples are evaluated in parallel. Default: the number of CPU cores. Most metrics take well under a second per page (OMR-NED: about 0.25 s), but TEDn takes up to minutes per system and whole-score samples can take tens of seconds, so this matters on large datasets. |
 
 
 ## When something goes wrong

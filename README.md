@@ -48,7 +48,8 @@ Technical documentation:
 - [x] Document each metric on its own page, with its reference implementation ([OMR-NED](docs/metrics/omr-ned.md), [CollabScore](docs/metrics/collabscore.md), [SER](docs/metrics/ser.md), [TEDn](docs/metrics/tedn.md), [MTN](docs/metrics/mtn.md)).
 - [ ] Resolve the open questions on the metric pages: the `musicdiff` detail level of the Sheet Music Benchmark, SMT's \*\*kern normalization, and MTN's handling of unmatched measures and measure numbering (ask the authors).
 - [ ] Choose the reference implementations of mAP for layout and objects, and document them like the other metrics.
-- [ ] Check that [`musicdiff`](https://github.com/gregchapman-dev/musicdiff) can be embedded for OMR-NED and the CollabScore edit rates (dependencies, python version, speed), and whether both can share one `musicdiff` run per sample.
+- [x] Check that [`musicdiff`](https://github.com/gregchapman-dev/musicdiff) can be embedded for OMR-NED and the CollabScore edit rates (dependencies, python version, speed), and whether both can share one `musicdiff` run per sample. It can: pure Python from PyPI, Python ≥ 3.12, about 0.25 s per page ([OMR-NED](docs/metrics/omr-ned.md#versions-dependencies-and-speed)). The two metrics cannot share a run: CollabScore uses a narrower detail level ([CollabScore](docs/metrics/collabscore.md#how-it-is-computed)), so they stay independent.
+- [x] Decide which `musicdiff` version computes the CollabScore edit rates: 6.0 for both metrics, to keep one Python environment; the small difference from CollabScore's published numbers (made with 5.1) is accepted ([CollabScore](docs/metrics/collabscore.md#musicdiff-version)).
 - [ ] For each metric, plan a test that reproduces the reference implementation's numbers on a few samples, so the claim that the numbers match is checked.
 - [ ] Write down the complete `prediction.json` schema (all fields per runner) in one place, possibly as a JSON schema.
 - [ ] Specify the Musibot signature rules in a technical document: how the level, input and outputs are read from a signature, and which signatures are refused (now only described in the [user guide](docs/performing-prediction-with-musibot.md#which-pipelines-can-be-used)).
@@ -56,7 +57,7 @@ Technical documentation:
 ### 2. Set up the python toolchain and versioning
 
 - [ ] Set up the package, tooling, checks and versioning the same way as in [Musicorpus](https://github.com/OmniOMR/musicorpus) and [Zeus](https://github.com/OmniOMR/zeus) (see their `docs/versioning-and-releases.md`).
-- [ ] Settle the minimal python version based on the dependencies (`musicorpus`, `musibot-client`, `musicdiff`, ...) and resolve the TODO in [Setting up Musibench](docs/setting-up-musibench-on-your-machine.md) and in [Rough edges](docs/rough-edges.md).
+- [ ] Settle the minimal python version based on the dependencies (`musicorpus`, `musibot-client`, `musicdiff`, ...; `musicdiff` 6.0 already requires Python 3.12) and resolve the TODO in [Setting up Musibench](docs/setting-up-musibench-on-your-machine.md) and in [Rough edges](docs/rough-edges.md).
 
 ### 3. Architect and implement the codebase
 

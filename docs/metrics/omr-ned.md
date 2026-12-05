@@ -12,7 +12,7 @@ Musibench computes OMR-NED by calling `musicdiff` itself, the same functions tha
 | Gold files | `transcription.musicxml`, `transcription.mei`, `transcription.krn` |
 | Predicted files | `transcription.musicxml`, `transcription.mei`, `transcription.krn`, in any combination with the gold |
 | Size of a sample | notation size of the gold score plus that of the predicted score |
-| Reference implementation | [`musicdiff`](https://github.com/gregchapman-dev/musicdiff) 6.0, checked at commit `0368856` |
+| Reference implementation | [`musicdiff`](https://github.com/gregchapman-dev/musicdiff) 6.0 (PyPI, September 2026; tag `v6.0.0`, commit `0368856`) |
 
 
 ## How it is computed
@@ -58,6 +58,24 @@ This is exactly what `musicdiff.diff_ml_training` reports as the overall score o
 | Gold has no parts | sample skipped (`None`) | sample skipped, reported as *skipped (no gold)* |
 
 These are the only places where Musibench adds anything to `musicdiff`. A missing file has to be handled before `musicdiff` is called, and a value of 0/0 is shown as "no value" in reports, like for every other metric (see [Report structure](../report-structure.md#values-with-nothing-to-measure)).
+
+
+## Versions, dependencies and speed
+
+**The `musicdiff` version changes the values.** On 87 OmniOMR test samples (61 staves and 6 pages with realistic errors, and 10 pairs of unrelated staves), `musicdiff` 5.1 and 6.0 gave different OMR-NED on 18 samples, all of them with lyrics: for example 8.55 % and 8.88 % for the same page. Version 6.0 changed how lyrics are compared and sized. Numbers are therefore comparable only when computed with the same `musicdiff` version. Musibench records it in the metric's implementation version and in `binding.json` (see [`metrics/`](../prediction-folder-structure.md#bindingjson)). The Sheet Music Benchmark was published in 2025, before 6.0.
+
+**Dependencies.** `musicdiff` 6.0 is pure Python and installs from PyPI with its dependencies: `music21>=10.5.0`, `converter21>=4.0.2` and `numpy` (music21 also brings `matplotlib`, `joblib`, `jsonpickle`, `requests` and a few small packages; about 320 MB installed). It requires **Python 3.12** or newer, so Musibench does too. No program has to be installed on the system (MuseScore is needed only to render the sample cards of the report).
+
+**Speed**, measured on one core of a laptop (Intel Core i7-1355U), parsing, annotation and diff together:
+
+| Samples | `musicdiff` 6.0 | of which the diff | `musicdiff` 5.1 |
+| --- | --- | --- | --- |
+| OmniOMR staff | 15 ms on average, at most 42 ms | under 2 ms | 17 ms on average |
+| OmniOMR page | 0.24 s on average, at most 0.44 s | under 11 ms | 0.32 s on average, diff up to 0.49 s |
+| CollabScore `C452_0`, whole score, 19,500 gold symbols | 6.9 s | 0.8 s | 53 s, of which the diff 51.5 s |
+| CollabScore `C456_0`, whole score, 48,100 gold symbols | 30 s | 4.1 s | more than 10 minutes |
+
+With 6.0, most of the time goes to parsing and annotating the scores. The diff itself, which grows quickly with the difference between the scores in 5.x, takes a fraction of it. An OmniOMR split of 20 pages or 260 staves is evaluated in a few seconds.
 
 
 ## In the report

@@ -1,8 +1,8 @@
 # CollabScore edit rates
 
-The **CollabScore edit rates** say what part of a score must be corrected, separately for three categories of objects: notes, context (clefs, signatures, directions, …) and lyrics. They come with the [CollabScore dataset](https://github.com/collabscore/dataset), which proposes them as its benchmark metrics (see the [CollabScore paper](https://hal.science/hal-05545419v1/file/ICDAR_2026_Collabscore-3.pdf)). They are especially useful for vocal music, where errors in lyrics would disappear in a single number.
+The **CollabScore edit rates** say what part of a score must be corrected, separately for three categories of objects: notes, context (clefs, key and time signatures) and lyrics. They come with the [CollabScore dataset](https://github.com/collabscore/dataset), which proposes them as its benchmark metrics (see the [CollabScore paper](https://hal.science/hal-05545419v1/file/ICDAR_2026_Collabscore-3.pdf)). They are especially useful for vocal music, where errors in lyrics would disappear in a single number.
 
-Musibench reproduces the code of the CollabScore repository exactly, including its choice of operations for each category. It uses the same `musicdiff` comparison as [OMR-NED](omr-ned.md), but counts something different. These are **not** normalized edit distances.
+Musibench reproduces the code of the CollabScore repository exactly, including its choice of operations for each category and its `musicdiff` detail level. Run with the `musicdiff` version CollabScore used, it reproduces their published result for score `C006_0` operation by operation. Musibench itself uses `musicdiff` 6.0, which differs from it by one operation on that score (see [Verification](#verification) and [`musicdiff` version](#musicdiff-version)). It uses `musicdiff` like [OMR-NED](omr-ned.md), but compares fewer kinds of objects and counts something different. These are **not** normalized edit distances.
 
 | | |
 | --- | --- |
@@ -12,16 +12,16 @@ Musibench reproduces the code of the CollabScore repository exactly, including i
 | Gold files | `transcription.musicxml`, `transcription.mei`, `transcription.krn` |
 | Predicted files | `transcription.musicxml`, `transcription.mei`, `transcription.krn` |
 | Size of a sample | number of gold notes and rests (for `CS-notes`) |
-| Reference implementation | [`collabscore/dataset`](https://github.com/collabscore/dataset), `diff_classes.py` and `csd_utils.py`, checked at commit `f6f2330`, on top of [`musicdiff`](https://github.com/gregchapman-dev/musicdiff) 6.0 |
+| Reference implementation | [`collabscore/dataset`](https://github.com/collabscore/dataset), `diff_classes.py` and `csd_utils.py`, checked at commit `f6f2330`; published results made at commits `9129dff` and `0d5e738` (February 2026) with [`musicdiff`](https://github.com/gregchapman-dev/musicdiff) 5.1; Musibench uses `musicdiff` 6.0 |
 
 
 ## How it is computed
 
 For one sample, as in `compare_single_score` of `csd_utils.py`:
 
-1. **Parse both files** with music21 and **annotate them** with `musicdiff` at the detail level `AllObjects` (the default of the CollabScore script).
+1. **Parse both files** with music21 and **annotate them** with `musicdiff` at the detail level `NotesAndRests | Signatures | Lyrics`. This is the level of the published results (`csd_utils.py -d notesandrests signatures lyrics`), not the script's default `allobjects`: only this level reproduces the published gold counts and operations. It compares notes and rests (pitches, note heads, dots, accidentals, and beams and tuplets as part of the note), clefs, key and time signatures, and lyrics. It does not compare ties, articulations, ornaments, directions, barlines or slurs.
 2. **Compute the list of edit operations** with `Comparison.annotated_scores_diff(predicted, gold)`, the same as for OMR-NED.
-3. **Count the gold objects** of each category (`ScoreStats`): the annotated notes and rests (a chord counts as one), the extras, and the lyrics, over all bars of all parts.
+3. **Count the gold objects** of each category (`ScoreStats`): the annotated notes and rests (a chord counts as one), the extras (at this detail level: clefs, key and time signatures), and the lyrics, over all bars of all parts.
 4. **Count the operations** of each category (`MdiffScoreReport.sublist`). Each operation counts as 1, whatever its cost. The categories are these fixed lists of operation names (`MdiffOp` in `diff_classes.py`):
 
    | Category | Operations counted |
@@ -40,9 +40,24 @@ For one sample, as in `compare_single_score` of `csd_utils.py`:
 
 Some consequences of this definition, which Musibench keeps so that its numbers equal CollabScore's:
 
-- **Operations not in any list are not counted.** `musicdiff` 6.0 also emits `pitchnameedit`, `inspitch`, `delpitch`, `pitchtypeedit`, `editbeam`, tie, tuplet and grace-note edits (notes), `extracontentedit`, `extrainfoedit`, `extradurationedit`, `extraoffsetedit`, `extrastyleedit` (context) and `lyricidedit`, `lyricstyleedit` (lyrics). In particular, **a note with a wrong pitch does not count in `CS-notes`**. Wrong pitches are counted by [OMR-NED](omr-ned.md).
+- **A wrong pitch counts as two operations.** `musicdiff` aligns the notes of a measure and reports a note with a different pitch as a deleted note and an inserted note (`notedel` + `noteins`), both in the notes list. The same holds for a wrong octave. A missing or extra accidental is one operation.
+- **Operations not in any list are not counted.** The most important are measure insertions and deletions (`insbar`, `delbar`). `musicdiff` reports a whole missing or extra measure as one such operation, without listing its notes, so **the notes of a missing measure do not count in `CS-notes`** (they do count in [OMR-NED](omr-ned.md), with the measure's full notation size). The others are rare at this detail level: `editbeam`, tuplet and grace-note edits, `extracontentedit`, `extrainfoedit`, and `lyricnumedit` and `lyricidedit` (verse numbers and names).
 - **A small and a large error count the same.** A syllable with one wrong letter is 1 operation, the same as a completely wrong syllable.
 - **The value can exceed 100 %**, because extra objects in the prediction add operations but not gold objects.
+
+
+## Verification
+
+The CollabScore repository stores its per-score results in `results/{score}_report.json`. Recomputing them from the files committed together with them:
+
+| Score | Published | Recomputed, musicdiff 5.1 or 5.2, `NotesAndRests \| Signatures \| Lyrics` | Recomputed, musicdiff 6.0, same level |
+| --- | --- | --- | --- |
+| `C006_0` (commit `9129dff`) | cost 82, 39 operations | **identical**: cost 82, 39 operations, every operation count the same, gold notes/context/lyrics 801/56/182 | cost 76, 38 operations: one `extradel` fewer (`CS-context` 2 instead of 3 operations) |
+| `C009_0` (commit `0d5e738`) | cost 630, 212 operations | closest with the files of commit `b2348b8`: cost 606, 203 operations | cost 594, 203 operations |
+
+`C009_0` matches no committed version of its files, so it was probably computed from files that were never committed. The other three published scores were not recomputed: they are larger, and `C009_0` already shows that their files cannot be identified.
+
+The current CollabScore code does not run on `musicdiff` 6.0, which replaced the operation tuples with `DiffOperation` objects (`TypeError: 'DiffOperation' object is not subscriptable` in `csd_utils.py`). Musibench reads the operation names from `DiffOperation.name` instead; on 87 OmniOMR test samples, its counts were identical to the CollabScore classes run on `musicdiff` 5.1.
 
 
 ## Aggregation
@@ -65,6 +80,15 @@ The CollabScore repository computes the rates **per score only** and has no data
 
 - **Sample cards** show the `musicdiff` marks, the same as for [OMR-NED](omr-ned.md#in-the-report).
 - **Operations by name**: for each category, how often each operation occurred, the same as the per-score detail pages of the CollabScore repository.
+
+
+## `musicdiff` version
+
+**Decision: Musibench computes the CollabScore edit rates with `musicdiff` 6.0**, the same version as [OMR-NED](omr-ned.md), and not with 5.1 or 5.2, which CollabScore's published results were made with.
+
+This is a deliberate tradeoff, made to keep a single Python environment: one environment can hold only one `musicdiff` version, and running the CollabScore edit rates in a second environment with `musicdiff` 5.2 (and music21 9.9.1) would double the installation for one metric. The cost is that Musibench's numbers can differ slightly from numbers computed with CollabScore's own setup. On `C006_0`, 6.0 finds 38 operations instead of 39 (one `extradel` fewer); across `musicdiff` versions, OMR-NED moved by up to about a third of a percentage point on OmniOMR pages. Such differences are well below the variance between training runs of the same model, so they do not change conclusions drawn from the numbers. Compare Musibench's CollabScore numbers with numbers published by CollabScore with this in mind, and say which `musicdiff` version produced them (Musibench records it in [`binding.json`](../prediction-folder-structure.md#bindingjson)).
+
+If exact agreement with CollabScore's published numbers is ever needed, the edit rates can be recomputed with `musicdiff` 5.2 and the same detail level, which reproduces `C006_0` exactly.
 
 
 ## Citing
