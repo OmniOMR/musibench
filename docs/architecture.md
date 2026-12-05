@@ -36,7 +36,7 @@ src/musibench/
     evaluate_command.py      musibench evaluate
     metrics_command.py       musibench metrics
     musibot_pipelines_command.py   musibench musibot-pipelines
-  workspace.py               the workspace folder: datasets/, predictions/, adapters/, .env
+  workspace.py               the workspace folder: datasets/, predictions/, adapters/, metric-environments/, .env
   samples.py                 SampleId, SubdivisionLevel, selecting the samples of a split from gold
   prediction/
     manifest.py              prediction.json: PredictionManifest, reading, writing, validation
@@ -55,6 +55,8 @@ src/musibench/
     failures.py              the pseudo-metrics
     time.py
     musicdiff_io.py          parsing scores for musicdiff, shared by omr-ned and collabscore
+    environment.py, driver.py   metric environments, once a metric needs one (see below)
+    environments/            their recipes (package data)
     vendor/                  reference code copied with attribution (see below)
   evaluation/
     bindings.py              MetricBinding, choosing bindings from --metric and the output files
@@ -212,6 +214,8 @@ Any other exception is a bug in the metric. It stops the evaluation with the tra
 
 Where a reference implementation is a library, Musibench calls it: `musicdiff` (OMR-NED, CollabScore edit rates), `lmx`, `Levenshtein` and `zss`. Where it is a script in a research repository, the code Musibench needs is copied into `metrics/vendor/`, one subfolder per source, unchanged where possible, with a `README.md` naming the repository, the file and the commit (the same ones the metric's page names) and the license. The metric module then adapts it to the protocol. Keeping the copied code unchanged makes it easy to compare with the original, which is the claim the metric pages make.
 
+Where a reference implementation cannot be installed in Musibench's environment at all (conflicting versions, a license incompatible with Apache-2.0, heavy dependencies), it runs as a separate program in a [metric environment](metric-environments.md) of its own, and the metric module talks to it through its command line.
+
 | Metric | Reference code | How Musibench uses it |
 | --- | --- | --- |
 | OMR-NED | `musicdiff` (MIT) | dependency |
@@ -269,7 +273,7 @@ Each step ends with something a user can run, and with its tests.
 5. **The other metrics**, one at a time, each with its reference test and its report support: CollabScore edit rates (shares `musicdiff_io.py` with OMR-NED), SER for LMX and for kern, TEDn.
 6. **Musibot.** The signature rules (specified first, see the TODO in the [README](../README.md#todo)), `signatures.py`, `musibot_runner.py`, `musibench musibot-pipelines` and the `musibot` runner of `musibench predict`.
 
-mAP for layout and objects comes after these, once its reference implementation is chosen. It is one more metric module and needs no change elsewhere: its diagnostics and renderings (boxes over the input image) fit the same protocol.
+mAP for layout and objects comes after these, once its reference implementation is chosen. It is one more metric module and needs no change elsewhere: its diagnostics and renderings (boxes over the input image) fit the same protocol. If its reference implementation needs a [metric environment](metric-environments.md), that step builds the environment machinery too.
 
 
 ## Open questions

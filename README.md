@@ -34,6 +34,7 @@ Technical documentation:
 
 - [Report structure](docs/report-structure.md)
 - [Architecture](docs/architecture.md)
+- [Metric environments](docs/metric-environments.md)
 - [Versioning and releases](docs/versioning-and-releases.md)
 - [Rough edges](docs/rough-edges.md)
 

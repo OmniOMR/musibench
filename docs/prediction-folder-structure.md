@@ -15,12 +15,14 @@ musibench/
 ├── adapters/                   (your scripts wrapping local models, see below)
 │   ├── zeus.sh
 │   └── ...
-└── predictions/                (one folder per Prediction)
-    ├── zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-135851/
+├── predictions/                (one folder per Prediction)
+│   ├── zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-135851/
+│   └── ...
+└── metric-environments/        (separate environments of some metrics, created on request)
     └── ...
 ```
 
-The `adapters` folder holds the scripts that adapt your local models to Musibench (see [Performing prediction with local models](performing-prediction-with-local-models.md)). Musibench only runs them when you name them in a command. `datasets`, `adapters` and `predictions` are all git-ignored, so a clone of the Musibench repository can be used as a workspace without committing any of them.
+The `adapters` folder holds the scripts that adapt your local models to Musibench (see [Performing prediction with local models](performing-prediction-with-local-models.md)). Musibench only runs them when you name them in a command. The `metric-environments` folder holds the separate Python environments that some metrics run in, created by `musibench environments install` (see [Metric environments](metric-environments.md)). `datasets`, `adapters`, `predictions` and `metric-environments` are all git-ignored, so a clone of the Musibench repository can be used as a workspace without committing any of them.
 
 
 ## One prediction

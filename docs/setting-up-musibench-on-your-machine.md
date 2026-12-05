@@ -74,6 +74,6 @@ ln -s ~/musicorpus datasets
 
 ## Where results go
 
-Musibench writes its results next to the `datasets` folder, creating the folder when needed: `predictions` (one folder per prediction, together with its metrics and reports). Scripts that wrap your local models go into an `adapters` folder (see [Performing prediction with local models](performing-prediction-with-local-models.md)). See [Prediction folder structure](prediction-folder-structure.md) for the whole layout.
+Musibench writes its results next to the `datasets` folder, creating the folder when needed: `predictions` (one folder per prediction, together with its metrics and reports). Scripts that wrap your local models go into an `adapters` folder (see [Performing prediction with local models](performing-prediction-with-local-models.md)). Metrics whose reference implementation needs a Python environment of its own install it into a `metric-environments` folder, when you ask for it (see [Metric environments](metric-environments.md)). See [Prediction folder structure](prediction-folder-structure.md) for the whole layout.
 
 If you will run models deployed to Musibot, put the deployment URL and your API token into a `.env` file in the same folder (see [Performing prediction with Musibot](performing-prediction-with-musibot.md)).
