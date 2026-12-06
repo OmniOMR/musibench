@@ -16,7 +16,7 @@ import sys
 from typing import Protocol
 
 from ..version import package_version
-from . import check_command, metrics_command, predict_command
+from . import check_command, evaluate_command, metrics_command, predict_command
 
 
 class Command(Protocol):
@@ -40,6 +40,7 @@ class Command(Protocol):
 COMMANDS: list[Command] = [
     predict_command,
     check_command,
+    evaluate_command,
     metrics_command,
 ]
 

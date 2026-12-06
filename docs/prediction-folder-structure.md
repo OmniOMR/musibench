@@ -257,7 +257,7 @@ One JSON object per line, one line per sample that should have been predicted (a
 - **`diagnostics`**: Path of the sample's diagnostics file, relative to the binding folder, or `null` if the metric produced none.
 - **`gold_sha256`**, **`predicted_sha256`**: SHA-256 of the gold and the predicted file at the time of evaluation, `null` for a file that does not exist. When either changes (a resumed prediction, a fixed annotation in a new minor version of the dataset), the next `musibench evaluate` recomputes this sample. Hashing the files is cheap compared to any metric.
 
-The pseudo-metrics have the same lines. For *failures*, the state is `{"failed": 0 or 1}`, the reason is that of the first binding that failed on the file, and `error` combines the error from `execution.json` with the parse errors of all bindings reading the file (`{"execution": "...", "omr-ned": "...", "tedn": "..."}`). For *time*, the state is `{"seconds": 1.73}` (`null` if unknown) and `predicted_sha256` is the hash of `execution.json`.
+The pseudo-metrics have the same lines. For *failures*, the state is `{"failed": 0 or 1, "samples": 1}`, the reason is that of the first binding that failed on the file, and `error` combines the error from `execution.json` with the parse errors of all bindings reading the file (`{"execution": "...", "omr-ned": "...", "tedn": "..."}`). For *time*, the state is `{"seconds": 1.73, "timed": 1, "samples": 1}` (`{"seconds": 0, "timed": 0, "samples": 1}` if the time is unknown, which is not the same as 0 seconds), and `predicted_sha256` is the hash of `execution.json`. Their states count the samples so that they add up like any other state.
 
 
 #### `aggregates.json`

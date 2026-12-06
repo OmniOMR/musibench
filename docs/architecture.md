@@ -62,6 +62,7 @@ src/musibench/
     bindings.py              MetricBinding, choosing bindings from --metric and the output files
     store.py                 one binding folder of metrics/: binding.json, samples.jsonl, aggregates.json, diagnostics/
     plan.py                  what is up to date and what to compute
+    evaluate.py              the steps of musibench evaluate, from the check to metrics/
     run.py                   computing the samples, in a process pool, writing as they finish
     aggregate.py             merging per page and per split, distribution statistics
     console.py               the summary printed by musibench evaluate
@@ -179,7 +180,7 @@ State = dict[str, Any]  # JSON-serializable; sums of numbers for every metric so
 Diagnostics = dict[str, Any]  # JSON-serializable
 
 
-class Metric(Protocol):
+class MetricDeclaration(Protocol):
     NAME: str  # "omr-ned"
     VERSION: str  # "1.0.0", the implementation version
     KIND: Literal["comparison", "introspection"]
@@ -190,15 +191,18 @@ class Metric(Protocol):
     SIZE_DESCRIPTION: str
     DEPENDENCIES: tuple[str, ...]  # distributions whose versions go to binding.json
 
-    def evaluate_sample(
-        self, gold: Path, pred: Path | None
-    ) -> tuple[State, Diagnostics | None]: ...
     def merge(self, states: list[State]) -> State: ...
     def finalize(self, state: State) -> dict[str, float | None]: ...
     def size(self, state: State) -> float: ...
+
+
+class Metric(MetricDeclaration, Protocol):
+    def evaluate_sample(
+        self, gold: Path, pred: Path | None
+    ) -> tuple[State, Diagnostics | None]: ...
 ```
 
-`metrics/base.py` provides a base class whose `merge` adds up the numbers of the states key by key, nested dicts included, which is what every metric so far needs (all states are sums, see the [Metrics API](metrics-api.md#the-accumulator-interface)). A metric with a different state overrides it.
+The pseudo-metrics *failures* and *time* are only a `MetricDeclaration`: they compare no files, and the evaluation computes their states itself. `metrics/base.py` provides a base class, `SumMetric`, whose `merge` adds up the numbers of the states key by key, nested dicts included, which is what every metric so far needs (all states are sums, see the [Metrics API](metrics-api.md#the-accumulator-interface)). A metric with a different state overrides it.
 
 The optional report support, `render_sample` and `analyze`, are methods too. The report checks whether a metric has them.
 
@@ -236,7 +240,7 @@ Where a reference implementation cannot be installed in Musibench's environment 
 1. **Check** the prediction folder (as `musibench check`), and select the samples.
 2. **Choose the bindings** (`bindings.py`): from `--metric`, or by default every metric whose accepted predicted files include an output file of the manifest, with the same file name on the gold side, or the first gold file it accepts that the dataset has. *failures* gets one binding per output file, *time* one for the prediction.
 3. **Plan** (`plan.py`): for each binding, read its folder in `metrics/` if there is one. The binding is recomputed from scratch if its `metric_version` differs from the installed metric, or with `--recompute`. Otherwise, hash the gold and the predicted file of every sample (SHA-256), and compute only the samples that are not in `samples.jsonl` or whose hashes changed.
-4. **Compute** (`run.py`): the comparison bindings first, as a flat list of *(binding, sample)* tasks in a `ProcessPoolExecutor` with `--jobs` workers. A task returns one line of `samples.jsonl` and the diagnostics. The main process writes them as they finish. Then *failures*, which reads `execution.json`, the presence of the files and the parse errors just recorded by the other bindings, and *time*, which reads `execution.json`. Both are fast and run in the main process.
+4. **Compute** (`run.py`): the comparison bindings first, as a flat list of *(binding, sample)* tasks in a `multiprocessing.Pool` with `--jobs` workers (a pool that can be terminated, so that Ctrl+C does not wait for the samples in progress; with `--jobs 1`, in the main process). A task returns one line of `samples.jsonl` and the diagnostics. The main process writes them as they finish. Then *failures*, which reads `execution.json`, the presence of the files and the parse errors just recorded by the other bindings, and *time*, which reads `execution.json`. Both are fast and run in the main process.
 5. **Aggregate** (`aggregate.py`): merge the states per page and for the split, compute the values and the distribution statistics, and write `aggregates.json`.
 6. **Print** the summary (`console.py`) and **build the report**.
 

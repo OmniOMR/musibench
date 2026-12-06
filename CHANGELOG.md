@@ -11,4 +11,6 @@ Nothing released yet. The package, its dependencies and the `musibench` command 
 
 - `musibench check PREDICTION` checks a prediction folder against its `prediction.json` and the gold dataset: it reports every problem of the manifest with the field it concerns, refuses a dataset of another major version, and counts the complete samples and the missing outputs. Folders in `pages/` that are not samples of the prediction, undeclared files next to the outputs and unreadable `execution.json` files are warnings.
 - `musibench predict` runs a local model over a split with the `cli` runner (see [Performing prediction with local models](docs/performing-prediction-with-local-models.md)), and `musibench predict --resume` continues an interrupted prediction.
-- `musibench metrics` lists the metrics that can be chosen with `--metric`. There are none yet.
+- `musibench evaluate` computes the metrics of a prediction into its `metrics/` folder and prints a summary (see [Evaluating a prediction](docs/evaluating-a-prediction.md)). It is incremental: it computes only bindings that are new or whose metric version changed, and samples whose gold or predicted file changed, and an interrupted evaluation continues where it stopped. Samples are evaluated in parallel (`--jobs`).
+- Metrics: [OMR-NED](docs/metrics/omr-ned.md) (`omr-ned` 1.0.0, with `musicdiff` 6.0), and the pseudo-metrics *failures* (1.0.0) and *time* (1.0.0).
+- `musibench metrics` lists the metrics that can be chosen with `--metric`.

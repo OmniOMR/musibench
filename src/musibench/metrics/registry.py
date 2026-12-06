@@ -6,15 +6,14 @@ libraries (music21, musicdiff, lmx, zss) inside its methods, so loading a
 metric to read its declarations is cheap, and `musibench metrics` answers
 immediately.
 
-The pseudo-metrics *failures* and *time* will be listed here too, marked as
-always computed. No metric is implemented yet: they arrive from step 3 of
-docs/architecture.md#implementation-order.
+The pseudo-metrics *failures* and *time* are listed here too, marked as always
+computed. They come last, which is where reports put them.
 """
 
 import importlib
 from dataclasses import dataclass
 
-from .base import Metric
+from .base import MetricDeclaration
 
 
 @dataclass(frozen=True)
@@ -30,10 +29,10 @@ class RegisteredMetric:
     always_computed: bool = False
     """The pseudo-metrics: computed for every prediction, never chosen with `--metric`."""
 
-    def load(self) -> Metric:
+    def load(self) -> MetricDeclaration:
         """Imports the implementing module and instantiates the metric."""
         module = importlib.import_module(self.module)
-        metric: Metric = getattr(module, self.class_name)()
+        metric: MetricDeclaration = getattr(module, self.class_name)()
         if self.name != metric.NAME:
             raise RuntimeError(
                 f"The registry lists {self.module}.{self.class_name} as {self.name!r}, "
@@ -42,7 +41,11 @@ class RegisteredMetric:
         return metric
 
 
-REGISTRY: tuple[RegisteredMetric, ...] = ()
+REGISTRY: tuple[RegisteredMetric, ...] = (
+    RegisteredMetric("omr-ned", "musibench.metrics.omr_ned", "OmrNed"),
+    RegisteredMetric("failures", "musibench.metrics.failures", "Failures", always_computed=True),
+    RegisteredMetric("time", "musibench.metrics.time", "Time", always_computed=True),
+)
 """In the order `musibench metrics` lists them, which is also the order of the report."""
 
 

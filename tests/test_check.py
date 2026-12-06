@@ -230,4 +230,7 @@ def test_the_metrics_command(workspace: Workspace) -> None:
     result = musibench(workspace, "metrics")
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout == "No metrics are available yet.\n"
+    assert result.stdout.splitlines() == [
+        "METRIC   KIND        GOLD FILES                        PREDICTED FILES",
+        "omr-ned  comparison  transcription.{musicxml,mei,krn}  transcription.{musicxml,mei,krn}",
+    ]

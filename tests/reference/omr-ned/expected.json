@@ -1,0 +1,94 @@
+{
+    "musicdiff": "6.0",
+    "pairs": {
+        "empty-gold": {
+            "edit_distance": 30,
+            "gold_size": 6,
+            "predicted_size": 30,
+            "omr_ned": 0.8333333333333334
+        },
+        "identical": {
+            "edit_distance": 0,
+            "gold_size": 30,
+            "predicted_size": 30,
+            "omr_ned": 0.0
+        },
+        "kern-gold": {
+            "edit_distance": 4,
+            "gold_size": 18,
+            "predicted_size": 16,
+            "omr_ned": 0.11764705882352941
+        },
+        "kern-repaired": {
+            "edit_distance": 22,
+            "gold_size": 18,
+            "predicted_size": 18,
+            "omr_ned": 0.6111111111111112
+        },
+        "lyrics": {
+            "edit_distance": 14,
+            "gold_size": 71,
+            "predicted_size": 69,
+            "omr_ned": 0.1
+        },
+        "mei-gold": {
+            "edit_distance": 2,
+            "gold_size": 30,
+            "predicted_size": 30,
+            "omr_ned": 0.03333333333333333
+        },
+        "missing-bar": {
+            "edit_distance": 2,
+            "gold_size": 30,
+            "predicted_size": 28,
+            "omr_ned": 0.034482758620689655
+        },
+        "not-xml": {
+            "edit_distance": 30,
+            "gold_size": 30,
+            "predicted_size": 0,
+            "omr_ned": 1.0
+        },
+        "piano": {
+            "edit_distance": 4,
+            "gold_size": 48,
+            "predicted_size": 48,
+            "omr_ned": 0.041666666666666664
+        },
+        "unreadable-gold": null,
+        "unrelated": {
+            "edit_distance": 38,
+            "gold_size": 30,
+            "predicted_size": 14,
+            "omr_ned": 0.8636363636363636
+        },
+        "wrong-duration": {
+            "edit_distance": 6,
+            "gold_size": 30,
+            "predicted_size": 30,
+            "omr_ned": 0.1
+        },
+        "wrong-pitch": {
+            "edit_distance": 1,
+            "gold_size": 30,
+            "predicted_size": 31,
+            "omr_ned": 0.01639344262295082
+        }
+    },
+    "diff_ml_training": {
+        "pairs": [
+            "empty-gold",
+            "identical",
+            "kern-repaired",
+            "lyrics",
+            "missing-bar",
+            "not-xml",
+            "piano",
+            "unreadable-gold",
+            "unrelated",
+            "wrong-duration",
+            "wrong-pitch"
+        ],
+        "omr_ned": 0.23671497584541062
+    }
+}

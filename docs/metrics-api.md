@@ -53,12 +53,12 @@ A **failure** is a sample whose predicted file (for a given *MetricBinding*) is 
 
 A failed sample counts as a **100% error**: the metric evaluates it as if the prediction were empty (SER: every gold token is a deletion; OMR-NED: the whole gold score must be inserted; detection: no boxes). Failed samples are never excluded — a user of the model would have to transcribe that sample manually. Because of micro-averaging, a failed sample increases the error proportionally to its size relative to the whole split.
 
-In addition, the *failures* pseudo-metric counts them, and is computed for every predicted file of the prediction.
+In addition, the *failures* pseudo-metric counts them, and is computed for every predicted file of the prediction. Its values are `failed` (the number of failed samples) and `rate` (the failed share of the samples). A predicted file fails when it is missing, or when any binding reading it cannot parse it, including bindings computed by an earlier evaluation.
 
 
 ## Time
 
-The *time* pseudo-metric reads `execution.json` (see [Prediction folder structure](prediction-folder-structure.md)). It is aggregated by summing. A sample without known timing does not count as zero; the metric reports what fraction of samples were timed. A failed sample contributes the time it actually used, if known.
+The *time* pseudo-metric reads `execution.json` (see [Prediction folder structure](prediction-folder-structure.md)). It is aggregated by summing. A sample without known timing does not count as zero; the metric reports what fraction of samples were timed. A failed sample contributes the time it actually used, if known. Its values are `total` (seconds, over the timed samples), `mean` (seconds per timed sample) and `timed` (the timed share of the samples).
 
 Timing depends on hardware and, for Musibot, includes network and queuing overhead. Compare times only between predictions produced in the same environment.
 
