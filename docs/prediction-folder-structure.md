@@ -187,12 +187,19 @@ metrics/
 │                   └── diagnostics.json
 ├── collabscore-edit-rate__transcription.musicxml__transcription.musicxml/
 ├── ser-lmx__transcription.musicxml__transcription.lmx/
+├── header-normalization__transcription.musicxml/
+│   ├── binding.json, samples.jsonl, aggregates.json
+│   └── pages/                  (the normalized predicted files, only those that changed)
+│       └── {page name}/
+│           └── Staves/
+│               └── 7/
+│                   └── transcription.musicxml
 ├── failures__transcription.musicxml/
 ├── failures__transcription.lmx/
 └── time/
 ```
 
-**Folder names** are `{metric}__{gold file}__{predicted file}`. The pseudo-metric *failures* has no gold file and one folder per predicted file (`failures__{predicted file}`), and *time* has one folder for the whole prediction (`time`). As with the prediction folder, the name is only for humans; `binding.json` is authoritative.
+**Folder names** are `{metric}__{gold file}__{predicted file}`. The pseudo-metric *failures* has no gold file and one folder per predicted file (`failures__{predicted file}`), *header-normalization* has one folder per predicted MusicXML file (`header-normalization__{predicted file}`, see [Invisible header normalization](invisible-header-normalization.md)), and *time* has one folder for the whole prediction (`time`). As with the prediction folder, the name is only for humans; `binding.json` is authoritative.
 
 Each binding folder is written and replaced on its own, so evaluating with one more metric adds a folder and leaves the others untouched (see [Evaluating again](evaluating-a-prediction.md#evaluating-again)).
 
@@ -214,6 +221,7 @@ All files are UTF-8 JSON. Values are always stored as plain numbers in their uni
         {"name": "NED", "short_name": "NED", "unit": "fraction", "better": "lower"}
     ],
     "dependencies": {"musicdiff": "6.0"},
+    "header_normalization_version": "1.0.0",
     "musibench_version": "0.1.0",
     "evaluated_at": "2026-12-05T09:12:40Z",
     "complete": true
@@ -225,6 +233,7 @@ All files are UTF-8 JSON. Values are always stored as plain numbers in their uni
 - **`gold_file`**, **`predicted_file`**: The files the binding compares. `gold_file` is `null` for *failures* and *time*; `predicted_file` is `"execution.json"` for *time*.
 - **`description`**, **`size_description`**, **`values`**: What the report's [Metrics](report-structure.md#metrics) legend shows. Each value has its `name` (the key in `values` below), `short_name` (the report's column name), `unit` (`fraction`, `seconds` or `count`) and `better` (`lower` or `higher`). Their order is the order of the report's columns.
 - **`dependencies`**: Versions of the libraries the result depends on, for the record. A change that alters results is also a new `metric_version`.
+- **`header_normalization_version`**: For a binding comparing MusicXML with MusicXML, the version of the [invisible header normalization](invisible-header-normalization.md#versions) its predicted files went through. A binding whose version differs from the installed one is stale, like one with a different `metric_version`. `null` for other bindings.
 - **`evaluated_at`**: When the binding was last (re)computed.
 - **`complete`**: `false` while the evaluation is running or after it was interrupted. Then `samples.jsonl` may lack some samples and `aggregates.json` may be missing. The next `musibench evaluate` continues from the samples already there.
 
@@ -258,6 +267,10 @@ One JSON object per line, one line per sample that should have been predicted (a
 - **`gold_sha256`**, **`predicted_sha256`**: SHA-256 of the gold and the predicted file at the time of evaluation, `null` for a file that does not exist. When either changes (a resumed prediction, a fixed annotation in a new minor version of the dataset), the next `musibench evaluate` recomputes this sample. Hashing the files is cheap compared to any metric.
 
 The pseudo-metrics have the same lines. For *failures*, the state is `{"failed": 0 or 1, "samples": 1}`, the reason is that of the first binding that failed on the file, and `error` combines the error from `execution.json` with the parse errors of all bindings reading the file (`{"execution": "...", "omr-ned": "...", "tedn": "..."}`). For *time*, the state is `{"seconds": 1.73, "timed": 1, "samples": 1}` (`{"seconds": 0, "timed": 0, "samples": 1}` if the time is unknown, which is not the same as 0 seconds), and `predicted_sha256` is the hash of `execution.json`. Their states count the samples so that they add up like any other state.
+
+For *header-normalization*, a sample is `ok` when its predicted file could be read, whether or not it was changed, `failed` when it is missing or is not XML (the comparison bindings record the same failure), and `skipped` without gold. The state is `{"clef": 1, "key": 1, "time": 0, "normalized": 1, "refused": 0, "samples": 1}`, counting what was rewritten (`clef` counts a sample once, even when it rewrote the clefs of two staves). Each line has one more field, `changes`, listing what was rewritten (`{"clef": {"1": "G2 → F4"}, "key": "0 → +2"}`, keyed by part and staff on several parts, `null` if nothing). When the sample could not be normalized (see [The rule](invisible-header-normalization.md#the-rule)), `refused` is 1 and `error` says why. The values are `normalized`, `clef`, `key`, `time` and `refused`, all counts.
+
+A comparison binding that reads MusicXML compares the normalized file where there is one. Its `predicted_sha256` is still the hash of the model's own file in `pages/`: the normalized file follows from it, the gold and the normalization version.
 
 
 #### `aggregates.json`

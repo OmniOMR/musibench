@@ -60,6 +60,7 @@ src/musibench/
     vendor/                  reference code copied with attribution (see below)
   evaluation/
     bindings.py              MetricBinding, choosing bindings from --metric and the output files
+    header.py                the invisible header normalization of predicted MusicXML (via lmx)
     store.py                 one binding folder of metrics/: binding.json, samples.jsonl, aggregates.json, diagnostics/
     plan.py                  what is up to date and what to compute
     evaluate.py              the steps of musibench evaluate, from the check to metrics/
@@ -238,9 +239,9 @@ Where a reference implementation cannot be installed in Musibench's environment 
 `musibench evaluate` goes through these steps:
 
 1. **Check** the prediction folder (as `musibench check`), and select the samples.
-2. **Choose the bindings** (`bindings.py`): from `--metric`, or by default every metric whose accepted predicted files include an output file of the manifest, with the same file name on the gold side, or the first gold file it accepts that the dataset has. *failures* gets one binding per output file, *time* one for the prediction.
-3. **Plan** (`plan.py`): for each binding, read its folder in `metrics/` if there is one. The binding is recomputed from scratch if its `metric_version` differs from the installed metric, or with `--recompute`. Otherwise, hash the gold and the predicted file of every sample (SHA-256), and compute only the samples that are not in `samples.jsonl` or whose hashes changed.
-4. **Compute** (`run.py`): the comparison bindings first, as a flat list of *(binding, sample)* tasks in a `multiprocessing.Pool` with `--jobs` workers (a pool that can be terminated, so that Ctrl+C does not wait for the samples in progress; with `--jobs 1`, in the main process). A task returns one line of `samples.jsonl` and the diagnostics. The main process writes them as they finish. Then *failures*, which reads `execution.json`, the presence of the files and the parse errors just recorded by the other bindings, and *time*, which reads `execution.json`. Both are fast and run in the main process.
+2. **Choose the bindings** (`bindings.py`): from `--metric`, or by default every metric whose accepted predicted files include an output file of the manifest, with the same file name on the gold side, or the first gold file it accepts that the dataset has. *failures* gets one binding per output file, *header-normalization* one per MusicXML output file with MusicXML gold, *time* one for the prediction.
+3. **Plan** (`plan.py`): for each binding, read its folder in `metrics/` if there is one. The binding is recomputed from scratch if its `metric_version` differs from the installed metric, or with `--recompute`. A binding comparing MusicXML with MusicXML is also recomputed from scratch if its `header_normalization_version` differs. Otherwise, hash the gold and the predicted file of every sample (SHA-256), and compute only the samples that are not in `samples.jsonl` or whose hashes changed.
+4. **Compute** (`run.py`): *header-normalization* first (`header.py`), in the same pool, for the samples to compute of any MusicXML binding. It writes the normalized predicted files, and the MusicXML bindings then read those. Then the comparison bindings, as a flat list of *(binding, sample)* tasks in a `multiprocessing.Pool` with `--jobs` workers (a pool that can be terminated, so that Ctrl+C does not wait for the samples in progress; with `--jobs 1`, in the main process). A task returns one line of `samples.jsonl` and the diagnostics. The main process writes them as they finish. Then *failures*, which reads `execution.json`, the presence of the files and the parse errors just recorded by the other bindings, and *time*, which reads `execution.json`. Both are fast and run in the main process.
 5. **Aggregate** (`aggregate.py`): merge the states per page and for the split, compute the values and the distribution statistics, and write `aggregates.json`.
 6. **Print** the summary (`console.py`) and **build the report**.
 
@@ -275,10 +276,11 @@ Each step ends with something a user can run, and with its tests.
 
 1. **Samples and manifests.** `workspace.py`, `samples.py`, `prediction/manifest.py`, `folder.py`, `check.py`, and the commands `musibench check` and `musibench metrics` (listing the registry, still empty). At the end, an `external` prediction written by hand can be checked.
 2. **The local runner.** `cli_runner.py` and `musibench predict` for the `cli` runner, with `--resume`. At the end, Zeus can be run over a split through its adapter.
-3. **Evaluation with OMR-NED.** `evaluation/` complete, the metric protocol and registry, *failures*, *time* and OMR-NED with its reference test. At the end, `musibench evaluate` computes OMR-NED, prints the summary, and writes `metrics/`; evaluating again computes only what changed.
-4. **The report.** `report/` without renderings first (all tables, charts, the PDF), then the cards with MuseScore renderings for OMR-NED.
-5. **The other metrics**, one at a time, each with its reference test and its report support: CollabScore edit rates (shares `musicdiff_io.py` with OMR-NED), SER for LMX and for kern, TEDn.
-6. **Musibot.** The signature rules (specified first, see the TODO in the [README](../README.md#todo)), `signatures.py`, `musibot_runner.py`, `musibench musibot-pipelines` and the `musibot` runner of `musibench predict`.
+3. **Evaluation with OMR-NED.** (done) `evaluation/` complete, the metric protocol and registry, *failures*, *time* and OMR-NED with its reference test. At the end, `musibench evaluate` computes OMR-NED, prints the summary, and writes `metrics/`; evaluating again computes only what changed.
+4. **Invisible header normalization.** `evaluation/header.py`, the *header-normalization* pseudo-metric and its summary line, the normalization version in `binding.json`, with tests on made-up pairs where the [rule](invisible-header-normalization.md#the-rule) applies, does not apply and refuses. At the end, OMR-NED on OmniOMR staves is computed on normalized predictions.
+5. **The report.** `report/` without renderings first (all tables, charts, the PDF), then the cards with MuseScore renderings for OMR-NED.
+6. **The other metrics**, one at a time, each with its reference test and its report support: CollabScore edit rates (shares `musicdiff_io.py` with OMR-NED), SER for LMX and for kern, TEDn.
+7. **Musibot.** The signature rules (specified first, see the TODO in the [README](../README.md#todo)), `signatures.py`, `musibot_runner.py`, `musibench musibot-pipelines` and the `musibot` runner of `musibench predict`.
 
 mAP for layout and objects comes after these, once its reference implementation is chosen. It is one more metric module and needs no change elsewhere: its diagnostics and renderings (boxes over the input image) fit the same protocol. If its reference implementation needs a [metric environment](metric-environments.md), that step builds the environment machinery too.
 

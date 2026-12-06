@@ -56,8 +56,9 @@ This is exactly what `musicdiff.diff_ml_training` reports as the overall score o
 | Predicted file cannot be parsed | becomes an empty score: 100 % | the same, and also counted as a failure |
 | Both scores empty | `NED` = 0.0 | no per-sample value; adds 0 to all sums, so aggregates are the same |
 | Gold has no parts | sample skipped (`None`) | sample skipped, with the reason *gold not usable* |
+| MusicXML gold and prediction with invisible headers | compares absolute pitches: a wrong invisible clef makes every note wrong | the prediction's invisible header is first rewritten to the gold's, see [Invisible header normalization](../invisible-header-normalization.md) |
 
-These are the only places where Musibench adds anything to `musicdiff`. A missing file has to be handled before `musicdiff` is called, and a value of 0/0 is shown as "no value" in reports, like for every other metric (see [Report structure](../report-structure.md#values-with-nothing-to-measure)).
+These are the only places where Musibench adds anything to `musicdiff`. The last one happens before `musicdiff` is called, and never on printed music, where the gold header is always visible; `musicdiff` then compares the normalized prediction as it would any other. A missing file has to be handled before `musicdiff` is called, and a value of 0/0 is shown as "no value" in reports, like for every other metric (see [Report structure](../report-structure.md#values-with-nothing-to-measure)).
 
 
 ## Versions, dependencies and speed

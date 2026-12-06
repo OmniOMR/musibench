@@ -11,6 +11,7 @@ User documentation:
 - [Performing prediction with local models](docs/performing-prediction-with-local-models.md)
 - [Performing prediction with Musibot](docs/performing-prediction-with-musibot.md)
 - [Evaluating a prediction](docs/evaluating-a-prediction.md)
+- [Invisible header normalization](docs/invisible-header-normalization.md) — how predicted MusicXML is matched to the gold's hidden clefs and key signatures before comparing
 
 Design:
 

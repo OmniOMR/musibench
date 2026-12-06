@@ -43,6 +43,7 @@ The supported metrics and their states (details on each metric's page, see [Supp
 | [TEDn](metrics/tedn.md) | (edit cost, gold cost) | edit cost / gold cost |
 | *failures* | (failed, total) | failure count, failure rate |
 | *time* | (seconds sum, timed samples, total samples) | total seconds, mean seconds per timed sample, timing coverage |
+| *header-normalization* | (samples normalized, with a clef, key, time rewritten, refused, total samples) | the same counts |
 
 All states are tuples of sums, so `merge` adds them up and `finalize` divides. Every reference implementation of these metrics aggregates over a dataset the same way, so Musibench's split-level values are the values the reference implementations report.
 
@@ -54,6 +55,11 @@ A **failure** is a sample whose predicted file (for a given *MetricBinding*) is 
 A failed sample counts as a **100% error**: the metric evaluates it as if the prediction were empty (SER: every gold token is a deletion; OMR-NED: the whole gold score must be inserted; detection: no boxes). Failed samples are never excluded — a user of the model would have to transcribe that sample manually. Because of micro-averaging, a failed sample increases the error proportionally to its size relative to the whole split.
 
 In addition, the *failures* pseudo-metric counts them, and is computed for every predicted file of the prediction. Its values are `failed` (the number of failed samples) and `rate` (the failed share of the samples). A predicted file fails when it is missing, or when any binding reading it cannot parse it, including bindings computed by an earlier evaluation.
+
+
+## Invisible headers
+
+A metric comparing MusicXML with MusicXML gets the predicted file after the [invisible header normalization](invisible-header-normalization.md): where the gold and the prediction both have an invisible clef, key or time signature at the start of a part, the prediction's is rewritten to the gold's. The metric itself does nothing about it, and receives the path of the normalized file as `pred`. Other pairs of files are never normalized.
 
 
 ## Time
@@ -98,6 +104,7 @@ Each metric has its own page. The page explains exactly how the metric is comput
 - [Symbol Error Rate](metrics/ser.md) (`ser-lmx`, `ser-kern`) — introspection metrics, as in [OLiMPiC](https://github.com/ufal/olimpic-icdar24)/[Zeus](https://github.com/OmniOMR/zeus) and the [Sheet Music Transformer](https://github.com/antoniorv6/SMT).
 - [TEDn](metrics/tedn.md) (`tedn`) — comparison metric, as in [OLiMPiC](https://github.com/ufal/olimpic-icdar24).
 - **failures** (`failures`), **time** (`time`) — pseudo-metrics, always computed. Described above.
+- **header-normalization** (`header-normalization`) — pseudo-metric, computed for every predicted MusicXML file that has MusicXML gold, before the metrics that read it. It does not measure the model: it records how its invisible headers were matched to the gold's. See [Invisible header normalization](invisible-header-normalization.md).
 
 Shelved: the [MTN metrics](metrics/mtn.md) (`mtn`), as in the [COMREF converter](https://github.com/CVC-DAG/comref-converter); the page says why.
 

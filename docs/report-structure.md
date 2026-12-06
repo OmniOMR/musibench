@@ -69,7 +69,8 @@ prediction: predictions/zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-1
 
 - **`runner`**: `musibot` shows the pipeline name, its version and the deployment URL. `external` says that the manifest was written by hand.
 - **`samples`**: The number of samples that should have been predicted, as decided from the gold data (see *Sample* in [Domain model](domain-model.md)). If some pages of the split have no sample at this level, the header says so: `samples: 0 on 0 pages (OlimpicScanned has no page-level samples)`.
-- **`evaluated`**: The time of the latest evaluation run. Each binding has its own time in the [Metrics](#metrics) table.
+- **`evaluated`**: The time of the latest evaluation run.
+- **`header normalization`**: Shown when the [invisible header normalization](invisible-header-normalization.md) applied to the prediction: `header normalization: 61 of 260 predicted MusicXML files rewritten to the gold's invisible header (clef 41, key 30, time 12)`, with a link to that page. Each binding has its own time in the [Metrics](#metrics) table.
 
 
 ## Warnings
@@ -257,6 +258,8 @@ Three best, three median and three worst samples by the primary value. Each one 
 - *Transcription metrics* (OMR-NED, TEDn): the input image, and the gold and predicted scores rendered one below the other. For OMR-NED and the CollabScore edit rates, `musicdiff` marks the differences itself (`Visualization.mark_diffs` colors the edited notes red and attaches a text label like *"changed pitch"*, in both scores). The marked music21 scores are written to MusicXML, which keeps the colors, and rendered to PNG with MuseScore, using the MuseScore utilities of the LMX library. The one-line summary of the edits comes from `musicdiff`'s text output. TEDn shows the two renderings without marks.
 - *Detection metrics* (mAP for layout and objects): the input image with boxes drawn over it, in three colors: matched, missed gold box (false negative), extra predicted box (false positive).
 - *Sequence metrics* (SER for LMX): the gold and predicted token sequences aligned one above the other, with the edits highlighted.
+
+When the predicted file of a card was changed by the [invisible header normalization](invisible-header-normalization.md), the card says what was changed (*"invisible header rewritten to the gold's: clef G2 → F4, key 0 → +2"*) and links the model's raw file. The rendering is of the normalized file, which the edits refer to. It looks the same as the raw file would, because the normalization keeps the notes on their staff lines and changes only objects that are not drawn.
 
 The cards use only the primary value. The other bindings have their own examples in [Metric-specific analyses](#metric-specific-analyses), if the metric provides them.
 
