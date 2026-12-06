@@ -1,0 +1,12 @@
+{
+    "train": [
+        "page-c"
+    ],
+    "validation": [],
+    "test": [
+        "page-d",
+        "page-gone",
+        "page-a",
+        "page-b"
+    ]
+}

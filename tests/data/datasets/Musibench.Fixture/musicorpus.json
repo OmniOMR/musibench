@@ -1,0 +1,14 @@
+{
+    "musicorpus_version": "1.0",
+    "full_institution_name": "Musibench",
+    "short_institution_name": "Musibench",
+    "institution_url": "https://github.com/OmniOMR/musibench",
+    "full_dataset_name": "Musibench test fixture",
+    "short_dataset_name": "Fixture",
+    "dataset_url": "https://github.com/OmniOMR/musibench",
+    "dataset_version": "1.0",
+    "created_at": "2026-12-06T00:00:00Z",
+    "author_emails": [
+        "mayer@ufal.mff.cuni.cz"
+    ]
+}

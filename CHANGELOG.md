@@ -7,4 +7,7 @@ Entries are written for whoever installs Musibench, so they describe behaviour a
 
 ## Unreleased
 
-Nothing released yet. The package, its dependencies and the `musibench` command (with no subcommands yet) are set up; see the [README](README.md#todo) for the plan.
+Nothing released yet. The package, its dependencies and the `musibench` command are set up; see the [README](README.md#todo) for the plan.
+
+- `musibench check PREDICTION` checks a prediction folder against its `prediction.json` and the gold dataset: it reports every problem of the manifest with the field it concerns, refuses a dataset of another major version, and counts the complete samples and the missing outputs. Folders in `pages/` that are not samples of the prediction, undeclared files next to the outputs and unreadable `execution.json` files are warnings.
+- `musibench metrics` lists the metrics that can be chosen with `--metric`. There are none yet.

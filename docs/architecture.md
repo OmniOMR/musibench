@@ -100,6 +100,8 @@ class SampleId:
     page: str
     subdivision: str | None  # None at the Page level
 
+    def relative_path(self, level: SubdivisionLevel) -> PurePosixPath: ...
+
 
 @dataclass(frozen=True)
 class GoldSample:
@@ -109,10 +111,11 @@ class GoldSample:
 
 @dataclass(frozen=True)
 class SampleSelection:
+    level: SubdivisionLevel
     samples: list[GoldSample]  # sorted by SampleId
-    pages: list[str]  # pages of the split, sorted
+    pages: list[str]  # pages of the split on disk, sorted, with or without samples
     missing_pages: list[str]  # named by the split, not on disk
-    without_inputs: int  # samples at the level that lack an input file
+    without_inputs: list[SampleId]  # samples at the level that lack an input file
 
 
 def select_samples(
@@ -154,7 +157,7 @@ A sample's outputs are moved only after the call has ended, so an interrupted ru
 
 ### `musibench check`
 
-`check.py` checks a prediction folder without computing any metric: the manifest is valid, the dataset exists in the manifest's major version, and for each sample of the selection, which output files exist. Unknown sample folders in `pages/` are reported (they are probably a mistake in the path), but they are never an error, because intermediate outputs live there too. `predict` prints the same summary at its end, and `evaluate` runs the same check before it starts.
+`check.py` checks a prediction folder without computing any metric: the manifest is valid, the dataset exists in the manifest's major version, and for each sample of the selection, which output files exist. A folder that fails these cannot be evaluated, and `musibench check` exits with an error listing every problem. Missing outputs are not such a problem: they are failures of the model, which evaluation counts. Unknown folders in `pages/` at the prediction's level (they are probably a mistake in the path or the split), files next to the outputs that the manifest does not declare (probably a wrong file name) and unreadable `execution.json` files are reported as warnings, but they are never an error, because intermediate outputs live there too. `predict` prints the same summary at its end, and `evaluate` runs the same check before it starts.
 
 
 ## Metrics

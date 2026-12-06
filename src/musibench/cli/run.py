@@ -1,6 +1,6 @@
 """The `musibench` command line tool.
 
-Each command will live in a module of its own that declares its `NAME` and
+Each command lives in a module of its own that declares its `NAME` and
 `DESCRIPTION` and provides `define_parser` and `execute`, as in Musicorpus.
 This module only collects them; adding a command means writing that module and
 naming it in `COMMANDS` below.
@@ -15,6 +15,8 @@ import argparse
 import sys
 from importlib.metadata import PackageNotFoundError, version
 from typing import Protocol
+
+from . import check_command, metrics_command
 
 
 class Command(Protocol):
@@ -35,7 +37,10 @@ class Command(Protocol):
         ...
 
 
-COMMANDS: list[Command] = []
+COMMANDS: list[Command] = [
+    check_command,
+    metrics_command,
+]
 
 
 def package_version() -> str:
