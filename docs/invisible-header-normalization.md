@@ -9,7 +9,7 @@ In printed music, every system starts with a clef and a key signature, so a mode
 
 A model that transcribes one staff, or one system, cannot know such a clef. The convention of the [LMX](https://github.com/ufal/olimpic-icdar24) library, which [Zeus](https://github.com/OmniOMR/zeus) is trained with, is that the model writes an **invisible G2 clef** (G2 and F4 for a grandstaff), an invisible key of 0 and no time signature, and writes the notes by their position on the staff as if that were the clef. It is the job of whatever assembles the staves into a score (in Musibot, the glue pipeline) to replace this placeholder with the real clef from the context, transposing the notes so that they stay on the same staff lines. The LMX library provides that operation (`lmx.musicxml.omitted_staff_header`).
 
-When Musibench evaluates staves, systems or pages, there is no assembling step, and the gold header is the context the model never had. MusicXML stores absolute pitches, so a staff read under an invisible G2 clef that is really an invisible F4 clef has every note wrong, even when the model placed each note on the right line. `musicdiff` does not count invisible objects themselves, but it does compare the pitches, so OMR-NED charges the whole staff. On the OmniOMR test staves, Zeus `ayce-2026-08-03` scores an OMR-NED of 45.07 % without the normalization and 34.89 % with it.
+When Musibench evaluates staves, systems or pages, there is no assembling step, and the gold header is the context the model never had. MusicXML stores absolute pitches, so a staff read under an invisible G2 clef that is really an invisible F4 clef has every note wrong, even when the model placed each note on the right line. `musicdiff` does not count invisible objects themselves, but it does compare the pitches, so OMR-NED charges the whole staff. On the OmniOMR test staves, Zeus `ayce-2026-08-03` scores an OMR-NED of 45.07 % without the normalization and 39.70 % with it.
 
 Only datasets of manuscripts have invisible headers: [OmniOMR](https://github.com/OmniOMR/omniomr) and [Dolores](https://github.com/CVC-DAG/dolores) so far, both in MusicXML. They were annotated before the LMX convention existed, and their annotators wrote the real invisible clef, which is what the annotation rule should be anyway: the gold should say what the music is, not what a model can guess. So the normalization has to happen in evaluation.
 
@@ -22,7 +22,7 @@ Each element of the header is treated on its own: the clef of each staff, the ke
 
 1. Read the element in the gold and in the prediction, and decide whether it is **invisible**:
    - an element with `print-object="no"` is invisible;
-   - a missing clef is an invisible G2 clef (MuseScore has two ways of hiding a clef, and the annotators used both);
+   - a missing clef is an invisible G2 clef, and in a part with several staves an invisible F4 clef on its second staff, as the LMX library fills them in (MuseScore has two ways of hiding a clef, and the annotators used both). So a grandstaff falls back to G2 and F4, while each of its staves on its own falls back to G2;
    - a missing key signature is an invisible key of 0, and a key of 0 counts as invisible even without `print-object="no"`, because it draws nothing either way;
    - a missing time signature is an invisible absence of one.
 2. If the gold's element is invisible, **and** the prediction's element is invisible, and their values differ, the prediction's value is replaced by the gold's:

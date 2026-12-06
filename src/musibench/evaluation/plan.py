@@ -1,7 +1,9 @@
 """What is up to date and what to compute, for each comparison binding.
 
 A binding is computed from scratch when it has no readable `binding.json`, when
-its `metric_version` is not the installed metric's, or with `--recompute`.
+its `metric_version` is not the installed metric's, when the version of the
+invisible header normalization its predicted files go through changed, or with
+`--recompute`.
 Otherwise only the samples that are not in `samples.jsonl`, or whose gold or
 predicted file changed since (by SHA-256), are computed again
 (docs/evaluating-a-prediction.md#evaluating-again).
@@ -50,6 +52,12 @@ class BindingPlan:
     needs_writing: bool = False
     """Whether the binding folder changes at all."""
 
+    normalization_version: str | None = None
+    """The version of the header normalization the predicted files go through, if any."""
+
+    normalized: Path | None = None
+    """The `pages/` folder of the normalized predicted files, which replace the model's own."""
+
 
 def plan_binding(
     binding: MetricBinding,
@@ -57,8 +65,13 @@ def plan_binding(
     folder: PredictionFolder,
     selection: SampleSelection,
     recompute: bool,
+    normalization_version: str | None = None,
 ) -> BindingPlan:
-    """What to compute for one comparison binding."""
+    """What to compute for one binding that compares files of the samples.
+
+    `normalization_version` is that of the header normalization when the
+    binding compares MusicXML with MusicXML.
+    """
     assert binding.gold_file is not None
     store = BindingStore(folder.metrics_path / binding.folder_name, selection.level)
     record = store.read_record()
@@ -70,9 +83,13 @@ def plan_binding(
         reason = "corrupted" if store.path.exists() else "new"
     elif record.metric_version != metric.VERSION:
         reason = f"metric version {record.metric_version} is stale, now {metric.VERSION}"
+    elif record.header_normalization_version != normalization_version:
+        stale = record.header_normalization_version or "none"
+        reason = f"header normalization {stale} is stale, now {normalization_version or 'none'}"
 
     existing = {} if reason is not None else store.read_samples()
     plan = BindingPlan(binding, metric, store, reason is not None, reason, {})
+    plan.normalization_version = normalization_version
 
     for sample in selection.samples:
         gold = sample.folder / binding.gold_file

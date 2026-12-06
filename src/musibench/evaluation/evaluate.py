@@ -12,9 +12,11 @@ from ..prediction.check import CheckReport, check_prediction
 from ..prediction.folder import PredictionFolder
 from ..samples import SampleSelection
 from ..workspace import Workspace
-from .bindings import MetricBinding, choose_bindings
+from .bindings import HEADER_NORMALIZATION, MetricBinding, choose_bindings
+from .header import PAGES_FOLDER, HeaderNormalization
+from .header import VERSION as NORMALIZATION_VERSION
 from .plan import BindingPlan, plan_binding
-from .run import Progress, compute_comparisons, compute_failures, compute_time
+from .run import Progress, compute_comparisons, compute_failures, compute_header, compute_time
 from .store import BindingStore
 
 
@@ -25,6 +27,10 @@ class Evaluation:
     report: CheckReport
     bindings: list[MetricBinding]
     plans: list[BindingPlan]
+    """Of the comparison bindings."""
+
+    header: BindingPlan | None
+    """Of *header-normalization*, when it applies to the prediction."""
 
 
 def evaluate(
@@ -46,15 +52,36 @@ def evaluate(
     selection = report.selection
     bindings = choose_bindings(requested, report.manifest.output_files, gold_file_names(selection))
 
+    header = next(
+        (
+            plan_binding(binding, HeaderNormalization(), folder, selection, recompute)
+            for binding in bindings
+            if binding.metric == HEADER_NORMALIZATION
+        ),
+        None,
+    )
     plans = []
     for binding in bindings:
         if not binding.is_pseudo:
             entry = find(binding.metric)
             assert entry is not None
-            plans.append(plan_binding(binding, entry.load(), folder, selection, recompute))
+            normalized = binding.is_normalized
+            plan = plan_binding(
+                binding,
+                entry.load(),
+                folder,
+                selection,
+                recompute,
+                NORMALIZATION_VERSION if normalized else None,
+            )
+            if normalized and header is not None:
+                plan.normalized = header.store.path / PAGES_FOLDER
+            plans.append(plan)
 
-    evaluation = Evaluation(report, bindings, plans)
+    evaluation = Evaluation(report, bindings, plans, header)
     announce(evaluation)
+    if header is not None:
+        compute_header(header, selection, jobs, progress)
     compute_comparisons(plans, selection, jobs, progress)
 
     for binding in bindings:
@@ -96,6 +123,7 @@ def readers(
         if (
             record is not None
             and record.gold_file is not None
+            and record.metric != HEADER_NORMALIZATION
             and record.predicted_file == failures.predicted_file
         ):
             found.append((record.metric, store))

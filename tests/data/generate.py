@@ -9,8 +9,10 @@ The dataset is tiny but holds every case the code must handle
 (docs/architecture.md#testing):
 
     page-a      test split; image and MusicXML; Staves 1, 2 and Grandstaves 1
-    page-b      test split; image and MusicXML; Staves 1 (complete),
-                2 (image, no gold MusicXML), 3 (MusicXML, no image)
+    page-b      test split; image and MusicXML; Staves 1 (complete, with an
+                invisible F4 clef and key of two sharps, as a staff of a
+                manuscript that continues the previous one), 2 (image, no gold
+                MusicXML), 3 (MusicXML, no image)
     page-c      train split; image and MusicXML; Staves 1
     page-d      test split; image only, and no subdivisions
     page-e      in no split
@@ -60,15 +62,24 @@ MUSICXML = """<?xml version="1.0" encoding="UTF-8"?>
     <measure number="1">
       <attributes>
         <divisions>1</divisions>
-        <key><fifths>0</fifths></key>
-        <time><beats>4</beats><beat-type>4</beat-type></time>
-        <clef><sign>G</sign><line>2</line></clef>
+{header}
       </attributes>
-      <note><pitch><step>{step}</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note>
+      <note><pitch>{pitch}</pitch><duration>4</duration><type>whole</type></note>
     </measure>
   </part>
 </score-partwise>
 """
+
+HEADER = """        <key><fifths>0</fifths></key>
+        <time><beats>4</beats><beat-type>4</beat-type></time>
+        <clef><sign>G</sign><line>2</line></clef>"""
+
+INVISIBLE_HEADER = """        <key print-object="no"><fifths>2</fifths></key>
+        <time><beats>4</beats><beat-type>4</beat-type></time>
+        <clef print-object="no"><sign>F</sign><line>4</line></clef>"""
+
+INVISIBLE_HEADER_SAMPLE = "page-b/Staves/1"
+"""Its note is an F sharp 3, written as the key signature says, without an accidental."""
 
 # (sample path relative to the dataset, has image, has MusicXML)
 SAMPLES = [
@@ -103,10 +114,12 @@ def main() -> None:
             # small and grey, a different shade per sample
             Image.new("L", (16, 8), color=64 + 12 * index).save(folder / "image.jpg", quality=50)
         if has_musicxml:
-            step = "CDEFGAB"[index % 7]
-            (folder / "transcription.musicxml").write_text(
-                MUSICXML.replace("{step}", step), encoding="utf-8"
-            )
+            if path == INVISIBLE_HEADER_SAMPLE:
+                header, pitch = INVISIBLE_HEADER, "<step>F</step><alter>1</alter><octave>3</octave>"
+            else:
+                header, pitch = HEADER, f"<step>{'CDEFGAB'[index % 7]}</step><octave>4</octave>"
+            musicxml = MUSICXML.replace("{header}", header).replace("{pitch}", pitch)
+            (folder / "transcription.musicxml").write_text(musicxml, encoding="utf-8")
 
     print(f"Written {DATASET}")
 

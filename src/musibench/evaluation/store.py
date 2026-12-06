@@ -11,7 +11,7 @@ replaces an earlier one.
 import json
 import os
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
@@ -25,6 +25,9 @@ DIAGNOSTICS_FOLDER = "diagnostics"
 DIAGNOSTICS_FILE = "diagnostics.json"
 
 Status = Literal["ok", "failed", "skipped"]
+
+EXTRA_FIELDS = ("changes",)
+"""The fields of `samples.jsonl` lines that only some bindings have."""
 
 
 @dataclass(frozen=True)
@@ -48,8 +51,11 @@ class SampleResult:
     gold_sha256: str | None
     predicted_sha256: str | None
 
+    extra: dict[str, Any] | None = field(default=None)
+    """Fields only some bindings have: `changes` for *header-normalization*."""
+
     def to_json(self) -> dict[str, Any]:
-        return {
+        data = {
             "page": self.sample.page,
             "subdivision": self.sample.subdivision,
             "status": self.status,
@@ -62,9 +68,12 @@ class SampleResult:
             "gold_sha256": self.gold_sha256,
             "predicted_sha256": self.predicted_sha256,
         }
+        data.update(self.extra or {})
+        return data
 
     @staticmethod
     def from_json(data: dict[str, Any]) -> "SampleResult":
+        extra = {name: data[name] for name in EXTRA_FIELDS if name in data}
         return SampleResult(
             sample=SampleId(data["page"], data["subdivision"]),
             status=data["status"],
@@ -76,6 +85,7 @@ class SampleResult:
             diagnostics=data["diagnostics"],
             gold_sha256=data["gold_sha256"],
             predicted_sha256=data["predicted_sha256"],
+            extra=extra or None,
         )
 
 
@@ -95,6 +105,8 @@ class BindingRecord:
     musibench_version: str
     evaluated_at: str
     complete: bool
+    header_normalization_version: str | None = None
+    """For a binding comparing MusicXML with MusicXML (docs/invisible-header-normalization.md)."""
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -115,6 +127,7 @@ class BindingRecord:
                 for value in self.values
             ],
             "dependencies": self.dependencies,
+            "header_normalization_version": self.header_normalization_version,
             "musibench_version": self.musibench_version,
             "evaluated_at": self.evaluated_at,
             "complete": self.complete,
@@ -138,6 +151,7 @@ class BindingRecord:
             musibench_version=data["musibench_version"],
             evaluated_at=data["evaluated_at"],
             complete=data["complete"],
+            header_normalization_version=data.get("header_normalization_version"),
         )
 
 

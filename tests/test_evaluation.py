@@ -26,6 +26,7 @@ from musibench.workspace import Workspace
 
 GOLD = DATA / "datasets" / FIXTURE_DATASET
 OMR_NED = "omr-ned__transcription.musicxml__transcription.musicxml"
+HEADER = "header-normalization__transcription.musicxml"
 
 
 # === choosing bindings ===
@@ -40,12 +41,14 @@ def test_default_bindings() -> None:
 
     assert bindings == [
         MetricBinding("omr-ned", "transcription.musicxml", "transcription.musicxml"),
+        MetricBinding("header-normalization", "transcription.musicxml", "transcription.musicxml"),
         MetricBinding("failures", None, "transcription.musicxml"),
         MetricBinding("failures", None, "transcription.lmx"),
         MetricBinding("time", None, "execution.json"),
     ]
     assert [binding.folder_name for binding in bindings] == [
         OMR_NED,
+        HEADER,
         "failures__transcription.musicxml",
         "failures__transcription.lmx",
         "time",
@@ -80,7 +83,12 @@ def test_metric_options(option: str, expected: MetricBinding) -> None:
     )
 
     assert bindings[0] == expected
-    assert [binding.metric for binding in bindings] == ["omr-ned", "failures", "time"]
+    assert [binding.metric for binding in bindings] == [
+        "omr-ned",
+        "header-normalization",
+        "failures",
+        "time",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -96,6 +104,15 @@ def test_metric_options(option: str, expected: MetricBinding) -> None:
 def test_refused_metric_options(option: str, expected: str) -> None:
     with pytest.raises(BindingError, match=expected):
         choose_bindings([option], ["transcription.musicxml"], {"transcription.musicxml"})
+
+
+def test_header_normalization_needs_musicxml_on_both_sides() -> None:
+    no_gold = choose_bindings(None, ["transcription.musicxml"], {"transcription.mei"})
+    no_output = choose_bindings(None, ["transcription.lmx"], {"transcription.musicxml"})
+
+    assert "header-normalization" not in [binding.metric for binding in no_gold + no_output]
+    [omr_ned, *_] = no_gold
+    assert not omr_ned.is_normalized
 
 
 def test_a_metric_that_reads_no_output() -> None:
@@ -242,10 +259,11 @@ def test_the_summary(workspace: Workspace, prediction: PredictionFolder) -> None
     assert summary == [
         "Evaluated my-model-2026-11-30 on Musibench.Fixture (test split, Staves level, 4 samples)",
         "",
-        "omr-ned   gold transcription.musicxml  vs. predicted transcription.musicxml",
-        f"          NED {100 * ned:.2f} %   (1 of 4 samples skipped)",
-        "failures  transcription.musicxml 2 (50.00 %)",
-        "time      total 6.0 s   3.0 s per sample   (2 of 4 samples timed)",
+        "omr-ned               gold transcription.musicxml  vs. predicted transcription.musicxml",
+        f"                      NED {100 * ned:.2f} %   (1 of 4 samples skipped)",
+        "header-normalization  transcription.musicxml 0 of 4 samples",
+        "failures              transcription.musicxml 2 (50.00 %)",
+        "time                  total 6.0 s   3.0 s per sample   (2 of 4 samples timed)",
     ]
 
 
@@ -330,6 +348,104 @@ def test_recompute(workspace: Workspace, prediction: PredictionFolder) -> None:
 
     assert result.returncode == 0, result.stderr
     assert "4 samples to compute (--recompute)" in result.stdout
+
+
+# === the invisible header normalization ===
+
+# page-b/1 of the fixture has an invisible F4 clef and key of two sharps, and an F sharp 3.
+# A model that cannot see them writes an invisible G2 clef, no key, and the note on its
+# staff line: the D5 of a G2 clef.
+STAFF_MODEL_OUTPUT = """<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>Music</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>1</divisions>
+        <time><beats>4</beats><beat-type>4</beat-type></time>
+        <clef print-object="no"><sign>G</sign><line>2</line></clef>
+      </attributes>
+      <note><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><type>whole</type></note>
+    </measure>
+  </part>
+</score-partwise>
+"""
+
+
+def test_an_invisible_header_is_normalized_before_comparing(
+    workspace: Workspace, prediction: PredictionFolder
+) -> None:
+    raw = prediction.pages_path / "page-b/Staves/1/transcription.musicxml"
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    raw.write_text(STAFF_MODEL_OUTPUT)
+
+    result = run(workspace, prediction)
+
+    assert result.returncode == 0, result.stderr
+    assert "header-normalization (transcription.musicxml): 4 samples to check" in result.stdout
+    assert "header-normalization  transcription.musicxml 1 of 4 samples (clef 1, key 1)" in (
+        result.stdout
+    )
+    assert "The invisible headers of 1 predicted MusicXML file were rewritten" in result.stdout
+
+    lines = samples(prediction, HEADER)
+    assert [(line["status"], line["reason"]) for line in lines] == [
+        ("ok", None),
+        ("failed", "cannot parse"),
+        ("ok", None),
+        ("skipped", "no gold"),
+    ]
+    assert lines[2]["changes"] == {"clef": {"1": "G2 → F4"}, "key": "0 → +2"}
+    assert lines[0]["changes"] is None
+    normalized = prediction.metrics_path / HEADER / "pages/page-b/Staves/1/transcription.musicxml"
+    assert normalized.is_file()
+    assert raw.read_text() == STAFF_MODEL_OUTPUT
+    assert aggregates(prediction, HEADER)["split"]["values"] == {
+        "normalized": 1.0,
+        "clef": 1.0,
+        "key": 1.0,
+        "time": 0.0,
+        "refused": 0.0,
+    }
+
+    # OMR-NED compares the normalized file: the staff is right
+    assert samples(prediction, OMR_NED)[2]["values"] == {"NED": 0.0}
+    assert record(prediction, OMR_NED)["header_normalization_version"] == "1.0.0"
+    assert (
+        record(prediction, "failures__transcription.musicxml")["header_normalization_version"]
+        is None
+    )
+
+    # a model that writes the visible clef it does not see is not helped
+    raw.write_text(STAFF_MODEL_OUTPUT.replace(' print-object="no"', ""))
+    again = run(workspace, prediction)
+    assert again.returncode == 0, again.stderr
+    assert samples(prediction, HEADER)[2]["changes"] == {"key": "0 → +2"}
+    assert samples(prediction, OMR_NED)[2]["values"]["NED"] > 0
+    assert normalized.is_file()
+
+    # and a prediction that needs nothing leaves no normalized file behind
+    shutil.copy(GOLD / "page-b/Staves/1/transcription.musicxml", raw)
+    assert run(workspace, prediction).returncode == 0
+    assert samples(prediction, HEADER)[2]["changes"] is None
+    assert not normalized.exists()
+    assert samples(prediction, OMR_NED)[2]["values"] == {"NED": 0.0}
+
+
+def test_a_stale_normalization_recomputes_the_musicxml_bindings(
+    workspace: Workspace, prediction: PredictionFolder
+) -> None:
+    assert run(workspace, prediction).returncode == 0
+    path = prediction.metrics_path / OMR_NED / "binding.json"
+    data = record(prediction, OMR_NED)
+    path.write_text(json.dumps({**data, "header_normalization_version": "0.9.0"}))
+
+    result = run(workspace, prediction)
+
+    assert result.returncode == 0, result.stderr
+    assert "4 samples to compute (header normalization 0.9.0 is stale, now 1.0.0)" in (
+        result.stdout
+    )
 
 
 def test_a_page_level_prediction_without_failures(workspace: Workspace) -> None:

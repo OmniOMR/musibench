@@ -6,8 +6,9 @@ libraries (music21, musicdiff, lmx, zss) inside its methods, so loading a
 metric to read its declarations is cheap, and `musibench metrics` answers
 immediately.
 
-The pseudo-metrics *failures* and *time* are listed here too, marked as always
-computed. They come last, which is where reports put them.
+The pseudo-metrics *header-normalization*, *failures* and *time* are listed
+here too, marked as always computed. They come last, which is where reports put
+them.
 """
 
 import importlib
@@ -43,6 +44,12 @@ class RegisteredMetric:
 
 REGISTRY: tuple[RegisteredMetric, ...] = (
     RegisteredMetric("omr-ned", "musibench.metrics.omr_ned", "OmrNed"),
+    RegisteredMetric(
+        "header-normalization",
+        "musibench.evaluation.header",
+        "HeaderNormalization",
+        always_computed=True,
+    ),
     RegisteredMetric("failures", "musibench.metrics.failures", "Failures", always_computed=True),
     RegisteredMetric("time", "musibench.metrics.time", "Time", always_computed=True),
 )

@@ -4,8 +4,9 @@ A binding is *(metric, gold file, predicted file)* (see *MetricBinding* in
 docs/domain-model.md). Which ones an evaluation computes comes from `--metric`
 or, by default, from the output files of the prediction
 (docs/architecture.md#evaluation, docs/evaluating-a-prediction.md#choose-the-metrics-yourself).
-The pseudo-metrics are always added: *failures* once per output file, *time*
-once for the prediction.
+The pseudo-metrics are always added: *header-normalization* for a MusicXML
+output with MusicXML gold, *failures* once per output file, *time* once for the
+prediction.
 """
 
 from collections.abc import Collection
@@ -16,30 +17,40 @@ from ..metrics.registry import REGISTRY, RegisteredMetric, find
 
 EXECUTION_FILE = "execution.json"
 
+HEADER_NORMALIZATION = "header-normalization"
+MUSICXML = "transcription.musicxml"
+
 
 @dataclass(frozen=True)
 class MetricBinding:
     metric: str
     gold_file: str | None
-    """`None` for the pseudo-metrics, which read no gold."""
+    """`None` for *failures* and *time*, which read no gold."""
 
     predicted_file: str
 
     @property
     def folder_name(self) -> str:
-        """`{metric}__{gold file}__{predicted file}`, `failures__{file}` or `time`."""
+        """`{metric}__{gold file}__{predicted file}`, `{pseudo-metric}__{file}` or `time`."""
         if self.metric == "time":
             return "time"
-        if self.gold_file is None:
+        if self.is_pseudo:
             return f"{self.metric}__{self.predicted_file}"
         return f"{self.metric}__{self.gold_file}__{self.predicted_file}"
 
     @property
     def is_pseudo(self) -> bool:
-        return self.gold_file is None
+        return self.gold_file is None or self.metric == HEADER_NORMALIZATION
+
+    @property
+    def is_normalized(self) -> bool:
+        """Whether its predicted files go through the invisible header normalization."""
+        return not self.is_pseudo and self.gold_file == MUSICXML and self.predicted_file == MUSICXML
 
     def __str__(self) -> str:
-        if self.gold_file is None:
+        if self.metric == HEADER_NORMALIZATION:
+            return f"{self.metric} ({self.predicted_file})"
+        if self.is_pseudo:
             return self.folder_name
         return f"{self.metric} (gold {self.gold_file} vs. predicted {self.predicted_file})"
 
@@ -79,6 +90,8 @@ def choose_bindings(
             bindings.extend(found)
 
     unique = list(dict.fromkeys(bindings))
+    if MUSICXML in output_files and MUSICXML in gold_files:
+        unique.append(MetricBinding(HEADER_NORMALIZATION, MUSICXML, MUSICXML))
     unique.extend(MetricBinding("failures", None, name) for name in output_files)
     unique.append(MetricBinding("time", None, EXECUTION_FILE))
     return unique

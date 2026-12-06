@@ -1,6 +1,6 @@
 """`musibench metrics`: the metrics that can be chosen with `--metric`.
 
-The pseudo-metrics *failures* and *time* are always computed, so they are not
+The pseudo-metrics (*header-normalization*, *failures*, *time*) are always computed, so they are not
 listed (see docs/evaluating-a-prediction.md#choose-the-metrics-yourself).
 """
 
