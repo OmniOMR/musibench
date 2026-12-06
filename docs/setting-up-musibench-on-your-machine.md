@@ -77,3 +77,21 @@ ln -s ~/musicorpus datasets
 Musibench writes its results next to the `datasets` folder, creating the folder when needed: `predictions` (one folder per prediction, together with its metrics and reports). Scripts that wrap your local models go into an `adapters` folder (see [Performing prediction with local models](performing-prediction-with-local-models.md)). Metrics whose reference implementation needs a Python environment of its own install it into a `metric-environments` folder, when you ask for it (see [Metric environments](metric-environments.md)). See [Prediction folder structure](prediction-folder-structure.md) for the whole layout.
 
 If you will run models deployed to Musibot, put the deployment URL and your API token into a `.env` file in the same folder (see [Performing prediction with Musibot](performing-prediction-with-musibot.md)).
+
+
+## Rendering scores and printing the PDF
+
+Two programs are optional. Without them, the report is still built, only with less in it:
+
+- **MuseScore 4** renders the gold and predicted scores in the report's [sample cards](report-structure.md#samples-to-look-at). Musibench uses the MuseScore utilities of the LMX library, which are tested with MuseScore 4.6.5. Without MuseScore, the cards show the input image and the values only.
+- **Chromium** (or Google Chrome) prints the report to `reports/report.pdf`. Without it, only `reports/report.html` is written, and you can print it from your browser.
+
+Musibench looks for them on your `PATH`, as `mscore`, `musescore`, `musescore4` or `mscore4portable`, and as `chromium`, `chromium-browser`, `google-chrome` or `google-chrome-stable`. To use a particular one, such as the MuseScore AppImage, give its path in the `MUSESCORE` or `CHROMIUM` variable, in the `.env` file or in the environment:
+
+```bash
+# .env
+MUSESCORE=/opt/MuseScore-Studio-4.6.5.253511702-x86_64.AppImage
+CHROMIUM=/usr/bin/chromium
+```
+
+The value `none` turns either one off, e.g. to build reports faster.

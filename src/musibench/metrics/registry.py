@@ -30,6 +30,9 @@ class RegisteredMetric:
     always_computed: bool = False
     """The pseudo-metrics: computed for every prediction, never chosen with `--metric`."""
 
+    page: str = "metrics-api.md"
+    """Its documentation page, relative to `docs/`, which reports link to."""
+
     def load(self) -> MetricDeclaration:
         """Imports the implementing module and instantiates the metric."""
         module = importlib.import_module(self.module)
@@ -43,12 +46,13 @@ class RegisteredMetric:
 
 
 REGISTRY: tuple[RegisteredMetric, ...] = (
-    RegisteredMetric("omr-ned", "musibench.metrics.omr_ned", "OmrNed"),
+    RegisteredMetric("omr-ned", "musibench.metrics.omr_ned", "OmrNed", page="metrics/omr-ned.md"),
     RegisteredMetric(
         "header-normalization",
         "musibench.evaluation.header",
         "HeaderNormalization",
         always_computed=True,
+        page="invisible-header-normalization.md",
     ),
     RegisteredMetric("failures", "musibench.metrics.failures", "Failures", always_computed=True),
     RegisteredMetric("time", "musibench.metrics.time", "Time", always_computed=True),

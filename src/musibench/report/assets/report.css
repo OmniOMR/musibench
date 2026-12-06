@@ -1,0 +1,96 @@
+/* The stylesheet of reports/report.html, inlined into it (docs/report-structure.md#file-format). */
+
+:root {
+  --text: #1d1d1f;
+  --muted: #6b6b70;
+  --line: #d9d9de;
+  --stripe: #f6f6f8;
+  --fail: #b3261e;
+  --bar: #4b6a9b;
+  --introspection: #8a8a90;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 32px 64px;
+}
+
+h1 { font-size: 24px; margin: 0 0 12px; }
+h2 { font-size: 20px; margin: 40px 0 12px; padding-bottom: 4px; border-bottom: 2px solid var(--text); }
+h3 { font-size: 15px; margin: 24px 0 8px; }
+
+a { color: inherit; }
+code, pre { font: 12px/1.4 ui-monospace, "SFMono-Regular", Menlo, monospace; }
+pre { margin: 0; white-space: pre-wrap; }
+
+.note { color: var(--muted); font-size: 13px; }
+
+dl.header {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 16px;
+  margin: 0;
+  font: 13px/1.5 ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+dl.header dt { color: var(--muted); }
+dl.header dd { margin: 0; overflow-wrap: anywhere; }
+
+#warnings ul { padding-left: 20px; }
+#warnings li { margin: 4px 0; color: var(--fail); }
+
+table { border-collapse: collapse; margin: 8px 0; font-size: 13px; }
+th, td { padding: 3px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+thead th { border-bottom: 2px solid var(--text); white-space: nowrap; }
+tbody tr:nth-child(even) { background: var(--stripe); }
+.number, .fail, .none { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fail { color: var(--fail); font-weight: 600; }
+.none { color: var(--muted); }
+.introspection { color: var(--introspection); }
+td.page { overflow-wrap: anywhere; max-width: 320px; }
+th.indented { padding-left: 28px; font-weight: normal; }
+tr.file th { font-weight: 600; }
+table.failures td:last-child { max-width: 640px; }
+.errors div { margin: 2px 0; }
+.small { font-size: 11px; color: var(--muted); }
+
+figure { margin: 12px 0; }
+figcaption { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+figure img { display: block; max-width: 100%; height: auto; }
+
+svg.chart { max-width: 100%; height: auto; }
+svg.chart .bar { fill: var(--bar); }
+svg.chart .bar.failed { fill: var(--fail); }
+svg.chart .grid { stroke: var(--line); stroke-width: 1; }
+svg.chart .micro { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 6 4; }
+svg.chart .tick { font-size: 11px; fill: var(--muted); text-anchor: end; }
+svg.chart .axis { font-size: 11px; fill: var(--muted); }
+svg.chart .axis.end { text-anchor: end; }
+.distribution.small svg.chart { max-width: 60%; }
+
+article.card {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin: 16px 0;
+}
+.card-title { font-weight: 600; margin-bottom: 4px; }
+.card-title .group { display: inline-block; min-width: 9em; color: var(--muted); }
+.card-values .value { margin-right: 16px; font-variant-numeric: tabular-nums; }
+.card-line { font-size: 13px; }
+.normalized { font-size: 13px; color: #8a5a00; }
+
+@media print {
+  main { max-width: none; padding: 0; }
+  body { font-size: 11px; }
+  section { break-before: page; }
+  thead { display: table-header-group; }
+  tr, article.card, figure.distribution { break-inside: avoid; }
+  a { text-decoration: none; color: inherit; }
+}

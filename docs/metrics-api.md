@@ -85,12 +85,12 @@ A sample can also have nothing to measure for a value, e.g. a staff without lyri
 Besides values, a metric may provide two optional functions that reports use (see [Report structure](report-structure.md)):
 
 ```python
-def render_sample(gold: Path | None, pred: Path | None, diagnostics: Diagnostics) -> SampleView
+def render_sample(gold: Path, pred: Path | None, diagnostics: Diagnostics | None) -> SampleView
 def analyze(diagnostics: list[Diagnostics]) -> list[Table]
 ```
 
-- **`render_sample`** draws one sample for the [Samples to look at](report-structure.md#samples-to-look-at) cards: images (PNG or SVG) and a short text summary of what the metric found wrong. OMR-NED and the CollabScore edit rates use `musicdiff`'s own visualization: `Visualization.mark_diffs` colors the differing notes in both music21 scores, the scores are written to MusicXML and rendered to PNG with the MuseScore utilities of the LMX library. SER for LMX aligns the gold and predicted token sequences. Detection metrics draw matched, missed and extra boxes over the input image.
-- **`analyze`** builds the tables of [Metric-specific analyses](report-structure.md#metric-specific-analyses) from the diagnostics of all samples, e.g. the tokens most often involved in edits for SER, AP per class for mAP.
+- **`render_sample`** draws one sample for the [Samples to look at](report-structure.md#samples-to-look-at) cards. A `SampleView` holds figures, each with a caption, and a few lines of text saying what the metric found wrong. A figure is either an image (PNG or SVG) or a **score to render**: a MusicXML document that the report renders with MuseScore. The metric does not start MuseScore itself, because the report renders the scores of all cards in one MuseScore run, which takes seconds rather than seconds per score. OMR-NED and the CollabScore edit rates use `musicdiff`'s own visualization: `Visualization.mark_diffs` colors the differing objects in both music21 scores, which are written to MusicXML as scores to render. SER for LMX aligns the gold and predicted token sequences. Detection metrics draw matched, missed and extra boxes over the input image.
+- **`analyze`** builds the tables of [Metric-specific analyses](report-structure.md#metric-specific-analyses) from the diagnostics of all samples, e.g. the tokens most often involved in edits for SER, AP per class for mAP. A `Table` has a title, column names, rows of cells and an optional note below it.
 
 A metric without them still appears in all tables and charts. Its cards show only the input image and its values.
 

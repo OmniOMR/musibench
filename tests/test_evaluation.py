@@ -7,6 +7,7 @@ samples are page-a/1 (a copy of the gold), page-a/2 (not XML), page-b/1
 """
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -27,6 +28,9 @@ from musibench.workspace import Workspace
 GOLD = DATA / "datasets" / FIXTURE_DATASET
 OMR_NED = "omr-ned__transcription.musicxml__transcription.musicxml"
 HEADER = "header-normalization__transcription.musicxml"
+
+WITHOUT_TOOLS = {**os.environ, "MUSESCORE": "none", "CHROMIUM": "none"}
+"""The report is built without rendering scores or printing the PDF, which take seconds."""
 
 
 # === choosing bindings ===
@@ -172,6 +176,7 @@ def run(
         cwd=workspace.root,
         capture_output=True,
         text=True,
+        env=WITHOUT_TOOLS,
     )
 
 
@@ -207,6 +212,9 @@ def test_an_evaluation(workspace: Workspace, prediction: PredictionFolder) -> No
     ]
     assert lines[0]["values"] == {"NED": 0.0}
     assert lines[1]["values"] == {"NED": 1.0}
+    assert "Report: predictions/my-prediction/reports/report.html" in result.stdout
+    assert "MuseScore is turned off (MUSESCORE=none)" in result.stdout
+    assert (prediction.path / "reports" / "report.html").is_file()
     assert lines[1]["error"].startswith("ParseError")
     assert lines[1]["state"]["predicted_size"] == 0
     assert lines[3]["state"] is None and lines[3]["values"] == {"NED": None}

@@ -51,6 +51,30 @@ def empty_score() -> Any:
     return m21.stream.Score()
 
 
+def marked_musicxml(score: Any) -> str:
+    """A score marked by `Visualization.mark_diffs`, as MusicXML to render.
+
+    The colors of the marked objects are kept. The text labels that
+    `mark_diffs` adds (red words, e.g. *changed pitch*) are removed: several
+    of them stack above one note and push the staff off the rendered image.
+    """
+    import xml.etree.ElementTree as ET
+
+    from music21.musicxml.m21ToXml import GeneralObjectExporter
+
+    root = ET.fromstring(GeneralObjectExporter(score).parse())
+    for measure in root.iter("measure"):
+        for direction in measure.findall("direction"):
+            words = list(direction.iter("words"))
+            if words and all(word.get("color") == MARK_COLOR for word in words):
+                measure.remove(direction)
+    return ET.tostring(root, encoding="unicode")
+
+
+MARK_COLOR = "#FF0000"
+"""How music21 writes the `red` that `musicdiff` marks with."""
+
+
 def _parse(path: Path, accept_syntax_errors: bool) -> Any:
     import music21 as m21
 

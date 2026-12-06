@@ -99,3 +99,22 @@ def execute(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
         print(line)
     for line in evaluation.report.warning_lines():
         print(line)
+
+    from ..report.build import build_report
+
+    order = [binding.folder_name for binding in evaluation.bindings]
+    report = build_report(folder, Workspace.current(), order)
+    print()
+    print(f"Report: {shown(report.html)}")
+    if report.pdf is not None:
+        print(f"        {shown(report.pdf)}")
+    for note in report.notes:
+        print(f"  - {note}")
+
+
+def shown(path: Path) -> str:
+    """A path relative to the working directory, where it is inside it."""
+    try:
+        return str(path.resolve().relative_to(Path.cwd().resolve()))
+    except ValueError:
+        return str(path)

@@ -14,7 +14,7 @@ files only by raising `PredictionUnreadable` or `GoldUnusable`.
 from dataclasses import dataclass
 from numbers import Real
 from pathlib import Path
-from typing import Any, ClassVar, Literal, Protocol
+from typing import Any, ClassVar, Literal, Protocol, runtime_checkable
 
 State = dict[str, Any]
 """JSON-serializable. Sums of numbers for every metric so far."""
@@ -126,3 +126,65 @@ def add_into(total: dict[str, Any], state: dict[str, Any]) -> None:
 def ratio(numerator: float, denominator: float) -> float | None:
     """`numerator / denominator`, or `None` when there is nothing to measure."""
     return None if denominator == 0 else numerator / denominator
+
+
+# === report support (docs/metrics-api.md#report-support) ===
+
+
+@dataclass(frozen=True)
+class Image:
+    """A figure the metric drew itself."""
+
+    caption: str
+    data: bytes
+    media_type: Literal["image/png", "image/jpeg", "image/svg+xml"]
+
+
+@dataclass(frozen=True)
+class ScoreToRender:
+    """A score the report renders with MuseScore, together with those of the other cards."""
+
+    caption: str
+    musicxml: str
+
+
+Figure = Image | ScoreToRender
+
+
+@dataclass(frozen=True)
+class SampleView:
+    """What `render_sample` draws for one card of *Samples to look at*."""
+
+    figures: tuple[Figure, ...]
+    lines: tuple[str, ...]
+    """A few lines saying what the metric found wrong."""
+
+
+Cell = str | int | float | None
+"""Text, or a number the report formats and aligns to the right (`None` is `—`)."""
+
+
+@dataclass(frozen=True)
+class Table:
+    """One table of *Metric-specific analyses*, built by `analyze`."""
+
+    title: str
+    columns: tuple[str, ...]
+    rows: tuple[tuple[Cell, ...], ...]
+    note: str | None = None
+
+
+@runtime_checkable
+class RendersSamples(Protocol):
+    """A metric that draws its samples for the report's cards."""
+
+    def render_sample(
+        self, gold: Path, pred: Path | None, diagnostics: Diagnostics | None
+    ) -> SampleView: ...
+
+
+@runtime_checkable
+class Analyzes(Protocol):
+    """A metric with its own tables in the report."""
+
+    def analyze(self, diagnostics: list[Diagnostics]) -> list[Table]: ...

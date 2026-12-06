@@ -8,11 +8,12 @@ and docs/setting-up-musibench-on-your-machine.md):
     adapters/               scripts wrapping local models
     predictions/            one folder per prediction
     metric-environments/    separate environments of some metrics
-    .env                    the Musibot URL and API token
+    .env                    settings: the Musibot URL and API token, MUSESCORE, CHROMIUM
 
 Any of them may be a symlink, and none has to exist until it is needed.
 """
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -53,6 +54,28 @@ class Workspace:
     @property
     def env_file(self) -> Path:
         return self.root / ".env"
+
+    def setting(self, name: str) -> str | None:
+        """A setting from the environment, or else from `.env`; `None` if neither has it.
+
+        `.env` holds `NAME=value` lines; blank lines and lines starting with
+        `#` are skipped, and quotes around a value are removed.
+        """
+        if name in os.environ:
+            return os.environ[name]
+        try:
+            text = self.env_file.read_text(encoding="utf-8")
+        except OSError:
+            return None
+        for line in text.splitlines():
+            key, equals, value = line.strip().partition("=")
+            if line.strip().startswith("#") or not equals or key.strip() != name:
+                continue
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+                value = value[1:-1]
+            return value
+        return None
 
     def dataset(self, name: str) -> Dataset:
         """Opens the dataset `datasets/{name}`, or raises `DatasetNotFound`."""

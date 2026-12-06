@@ -27,6 +27,7 @@ failures               transcription.musicxml 3 (1.15 %)   transcription.lmx 0 (
 time                   total 31 min   7.2 s per sample   (260 of 260 samples timed)
 
 Report: predictions/zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-135851/reports/report.html
+        predictions/zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-135851/reports/report.pdf
 ```
 
 These are the dataset-level numbers, **micro-averaged**: for SER, all edits in all samples divided by all gold tokens in all samples, not an average of per-sample percentages. So a long staff weighs more than a short one. Samples the model failed on count as a 100% error (see [Metrics API](metrics-api.md#failures)).
@@ -51,7 +52,7 @@ Open `reports/report.html` in the prediction folder in your browser. It goes fro
 
 Every sample in the report links to its folder in the prediction's `pages/`, so when something looks odd, you can open the predicted files themselves.
 
-The report is a single HTML file with everything embedded, so you can send it to someone as it is. If Chromium is installed, Musibench also prints it to `reports/report.pdf`. [Report structure](report-structure.md) describes every section in detail.
+The report is a single HTML file with everything embedded, so you can send it to someone as it is. If Chromium is installed, Musibench also prints it to `reports/report.pdf`. The scores in the sample cards are rendered with MuseScore, if it is installed (see [Setting up Musibench](setting-up-musibench-on-your-machine.md#rendering-scores-and-printing-the-pdf)). [Report structure](report-structure.md) describes every section in detail.
 
 The values of every sample are also stored in the prediction's `metrics/` folder, in a form meant to be read by programs, if you want to do your own analysis (see [Prediction folder structure](prediction-folder-structure.md#metrics)). For example, with pandas:
 

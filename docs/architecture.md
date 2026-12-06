@@ -72,8 +72,10 @@ src/musibench/
     sections/                one module per section of the report
     html.py                  building HTML elements, escaping
     charts.py                the sorted charts, as inline SVG
+    build.py                 building reports/ from the prediction folder: the steps below
     rendering.py             rendering scores to PNG with MuseScore (via lmx), with a cache
     pdf.py                   printing report.html with headless Chromium
+    tools.py                 finding MuseScore and Chromium (PATH, or MUSESCORE and CHROMIUM)
     assets/                  report.css (package data)
 tests/
   data/                      a tiny fixture dataset and prediction folders, generated and committed
@@ -256,7 +258,9 @@ Where a reference implementation cannot be installed in Musibench's environment 
 
 `report/data.py` loads everything a report shows into one `ReportData` object: the manifest, the complete bindings with their `binding.json`, `samples.jsonl` and `aggregates.json`, the `execution.json` files, and the selection of samples. Each module in `report/sections/` takes `ReportData` and returns the HTML of one section of the [Report structure](report-structure.md). No section reads files on its own, so sections can be tested on a `ReportData` built in the test.
 
-Which samples get a card is decided from `ReportData` (see [Samples to look at](report-structure.md#samples-to-look-at)). Only those samples are rendered, by the `render_sample` of the primary binding's metric, which gets the gold and predicted file and the sample's diagnostics. Rendering is slow, because the MuseScore utilities of lmx start MuseScore for every score, so renderings are cached in a temporary folder by the hash of the rendered MusicXML, and a report rebuilt after adding one metric renders only what is new. If MuseScore is not available, the cards show the input image and the values only, and the report's warnings say so.
+Which samples get a card is decided from `ReportData` (see [Samples to look at](report-structure.md#samples-to-look-at)). Only those samples are rendered, by the `render_sample` of the primary binding's metric, which gets the gold and predicted file (the normalized one, where the [invisible header normalization](invisible-header-normalization.md) changed it) and the sample's diagnostics. It returns the scores to render as MusicXML, and `rendering.py` renders the scores of all cards in one call of the MuseScore utilities of lmx, which start MuseScore once for the whole batch. Starting MuseScore takes seconds, so renderings are also cached in a temporary folder by the hash of the rendered MusicXML, and a report rebuilt after adding one metric renders only what is new. If MuseScore is not available, the cards show the input image and the values only, and the report's warnings say so.
+
+`musibench evaluate` builds the report as its last step, and prints where it is.
 
 The HTML is written to `reports/report.html`, with the CSS from `report/assets/report.css` and the images inlined. `pdf.py` then runs headless Chromium on it, as described in [File format](report-structure.md#file-format).
 
@@ -278,7 +282,7 @@ Each step ends with something a user can run, and with its tests.
 2. **The local runner.** `cli_runner.py` and `musibench predict` for the `cli` runner, with `--resume`. At the end, Zeus can be run over a split through its adapter.
 3. **Evaluation with OMR-NED.** (done) `evaluation/` complete, the metric protocol and registry, *failures*, *time* and OMR-NED with its reference test. At the end, `musibench evaluate` computes OMR-NED, prints the summary, and writes `metrics/`; evaluating again computes only what changed.
 4. **Invisible header normalization.** (done) `evaluation/header.py`, the *header-normalization* pseudo-metric and its summary line, the normalization version in `binding.json`, with tests on made-up pairs where the [rule](invisible-header-normalization.md#the-rule) applies, does not apply and refuses. At the end, OMR-NED on OmniOMR staves is computed on normalized predictions.
-5. **The report.** `report/` without renderings first (all tables, charts, the PDF), then the cards with MuseScore renderings for OMR-NED.
+5. **The report.** (done) `report/` without renderings first (all tables, charts, the PDF), then the cards with MuseScore renderings for OMR-NED.
 6. **The other metrics**, one at a time, each with its reference test and its report support: CollabScore edit rates (shares `musicdiff_io.py` with OMR-NED), SER for LMX and for kern, TEDn.
 7. **Musibot.** The signature rules (specified first, see the TODO in the [README](../README.md#todo)), `signatures.py`, `musibot_runner.py`, `musibench musibot-pipelines` and the `musibot` runner of `musibench predict`.
 

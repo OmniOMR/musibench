@@ -69,8 +69,8 @@ prediction: predictions/zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-1
 
 - **`runner`**: `musibot` shows the pipeline name, its version and the deployment URL. `external` says that the manifest was written by hand.
 - **`samples`**: The number of samples that should have been predicted, as decided from the gold data (see *Sample* in [Domain model](domain-model.md)). If some pages of the split have no sample at this level, the header says so: `samples: 0 on 0 pages (OlimpicScanned has no page-level samples)`.
-- **`evaluated`**: The time of the latest evaluation run.
-- **`header normalization`**: Shown when the [invisible header normalization](invisible-header-normalization.md) applied to the prediction: `header normalization: 61 of 260 predicted MusicXML files rewritten to the gold's invisible header (clef 41, key 30, time 12)`, with a link to that page. Each binding has its own time in the [Metrics](#metrics) table.
+- **`evaluated`**: The time of the latest evaluation run. Each binding has its own time in the [Metrics](#metrics) table.
+- **`header normalization`**: Shown when the [invisible header normalization](invisible-header-normalization.md) applied to the prediction: `header normalization: 61 of 260 predicted MusicXML files rewritten to the gold's invisible header (clef 41, key 30, time 12)`, with a link to that page.
 
 
 ## Warnings
@@ -85,7 +85,7 @@ This section appears only if there is something to warn about. It lists problems
 ! The prediction was made on UFAL.OmniOMR 1.0, the datasets folder holds 1.1.
 ```
 
-The warnings come in this order: stale bindings, an incomplete prediction, a different minor version of the dataset.
+The warnings come in this order: stale bindings, an incomplete prediction, a different minor version of the dataset, scores that could not be rendered (MuseScore not found, or a rendering that failed).
 
 
 ## Metrics
@@ -255,11 +255,13 @@ Three best, three median and three worst samples by the primary value. Each one 
 
 **What a card shows** depends on the files of the primary binding. The rendering is provided by the metric (see [Report support](metrics-api.md#report-support) in Metrics API):
 
-- *Transcription metrics* (OMR-NED, TEDn): the input image, and the gold and predicted scores rendered one below the other. For OMR-NED and the CollabScore edit rates, `musicdiff` marks the differences itself (`Visualization.mark_diffs` colors the edited notes red and attaches a text label like *"changed pitch"*, in both scores). The marked music21 scores are written to MusicXML, which keeps the colors, and rendered to PNG with MuseScore, using the MuseScore utilities of the LMX library. The one-line summary of the edits comes from `musicdiff`'s text output. TEDn shows the two renderings without marks.
+- *Transcription metrics* (OMR-NED, TEDn): the input image, and the gold and predicted scores rendered one below the other. For OMR-NED and the CollabScore edit rates, `musicdiff` marks the differences itself (`Visualization.mark_diffs` colors the edited objects red, in both scores). The marked music21 scores are written to MusicXML, which keeps the colors, and rendered to PNG with MuseScore, using the MuseScore utilities of the LMX library. `mark_diffs` also attaches a text label to each edit (*"changed pitch"*). The labels are left out of the rendering: several of them stack above one note and push the staff off the rendered image. The line below the renderings names the edits instead, by `musicdiff`'s own categories (`Visualization.get_edit_distances_dict`), e.g. *"edits: wrong note 32, wrong tuplet 4, wrong slur 2"*. TEDn shows the two renderings without marks.
 - *Detection metrics* (mAP for layout and objects): the input image with boxes drawn over it, in three colors: matched, missed gold box (false negative), extra predicted box (false positive).
 - *Sequence metrics* (SER for LMX): the gold and predicted token sequences aligned one above the other, with the edits highlighted.
 
 When the predicted file of a card was changed by the [invisible header normalization](invisible-header-normalization.md), the card says what was changed (*"invisible header rewritten to the gold's: clef G2 → F4, key 0 → +2"*) and links the model's raw file. The rendering is of the normalized file, which the edits refer to. It looks the same as the raw file would, because the normalization keeps the notes on their staff lines and changes only objects that are not drawn.
+
+**Which scores are rendered** — The MuseScore utilities of LMX render one staff or one grandstaff, so a score is rendered when it has one part. A card of a score with several parts (a system of several instruments, a page) shows the input image, its values and the line of edits, and says that the score was not rendered (see [Open questions](#open-questions)). If MuseScore is not found (see [Setting up Musibench](setting-up-musibench-on-your-machine.md#rendering-scores-and-printing-the-pdf)), no card is rendered, and the [Warnings](#warnings) say so.
 
 The cards use only the primary value. The other bindings have their own examples in [Metric-specific analyses](#metric-specific-analyses), if the metric provides them.
 
@@ -302,7 +304,7 @@ transcription.lmx — 0 failed of 260
 ```
 
 - **`reason`**: `missing file` (no output file, or no sample folder at all) or `cannot parse` (the metric refused the file).
-- **`error`**: The error from `execution.json`, followed by the parse errors of the bindings that read the file, each on its own line and prefixed by the metric name. Each error is shortened to at most 3 lines. The full text is in `execution.json`, linked from the sample.
+- **`error`**: The error from `execution.json`, followed by the parse errors of the bindings that read the file, each on its own line and prefixed by the metric name. Each error is shortened to at most 3 lines and 400 characters. The full text is in `execution.json`, linked from the sample.
 
 
 ## Time
@@ -349,7 +351,9 @@ chromium --headless --no-pdf-header-footer \
     --print-to-pdf=reports/report.pdf reports/report.html
 ```
 
-The PDF is the whole report, with no limit on its length: a large split can give a PDF of 30 pages or more. This is the simplest way to get a PDF identical to what the browser prints. It needs no Python dependency, and the report has no JavaScript to wait for. If Chromium (or Google Chrome) is not found, Musibench builds only the HTML and says how to get the PDF. Anyone can also print the HTML from their browser by hand.
+The PDF is the whole report, with no limit on its length: a large split can give a PDF of 30 pages or more. This is the simplest way to get a PDF identical to what the browser prints. It needs no Python dependency, and the report has no JavaScript to wait for. If Chromium (or Google Chrome) is not found (see [Setting up Musibench](setting-up-musibench-on-your-machine.md#rendering-scores-and-printing-the-pdf)), Musibench builds only the HTML and says how to get the PDF. Anyone can also print the HTML from their browser by hand.
+
+**Images** are embedded at the size they are shown: input images are scaled down to at most 1600 pixels wide and stored as JPEG, renderings as PNG. A report of 9 cards stays around a few megabytes.
 
 Both files are in `reports/`:
 

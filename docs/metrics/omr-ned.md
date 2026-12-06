@@ -81,7 +81,7 @@ With 6.0, most of the time goes to parsing and annotating the scores. The diff i
 
 ## In the report
 
-- **Sample cards** show the gold and the predicted score with the differences marked by `musicdiff` itself (`Visualization.mark_diffs` colors the edited objects and labels them, e.g. *changed pitch*). The marked scores are rendered with MuseScore.
+- **Sample cards** show the gold and the predicted score with the differences marked by `musicdiff` itself (`Visualization.mark_diffs` colors the edited objects red). The marked scores are rendered with MuseScore, without the text labels `mark_diffs` adds, and a line below them names the edits by kind.
 - **Edits by kind**: the edit distance of the whole split, broken down by `musicdiff`'s own categories (`Visualization.get_edit_distances_dict`: *wrong pitch OMR-ED*, *wrong lyric OMR-ED*, …). It shows which kind of error costs the model the most.
 
 

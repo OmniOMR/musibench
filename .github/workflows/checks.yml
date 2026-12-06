@@ -83,9 +83,9 @@ jobs:
           names = zipfile.ZipFile(wheel).namelist()
           print(f"{wheel.name}: {len(names)} files")
 
-          # Add the report's templates and assets here once they exist.
           required = [
               "musibench/py.typed",
+              "musibench/report/assets/report.css",
           ]
           missing = [name for name in required if name not in names]
           if missing:
