@@ -10,4 +10,5 @@ Entries are written for whoever installs Musibench, so they describe behaviour a
 Nothing released yet. The package, its dependencies and the `musibench` command are set up; see the [README](README.md#todo) for the plan.
 
 - `musibench check PREDICTION` checks a prediction folder against its `prediction.json` and the gold dataset: it reports every problem of the manifest with the field it concerns, refuses a dataset of another major version, and counts the complete samples and the missing outputs. Folders in `pages/` that are not samples of the prediction, undeclared files next to the outputs and unreadable `execution.json` files are warnings.
+- `musibench predict` runs a local model over a split with the `cli` runner (see [Performing prediction with local models](docs/performing-prediction-with-local-models.md)), and `musibench predict --resume` continues an interrupted prediction.
 - `musibench metrics` lists the metrics that can be chosen with `--metric`. There are none yet.

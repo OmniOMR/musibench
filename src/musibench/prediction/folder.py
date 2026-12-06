@@ -12,6 +12,7 @@ only at the prediction's own level.
 import json
 import math
 from dataclasses import dataclass
+from datetime import UTC
 from functools import cached_property
 from pathlib import Path
 from typing import Any
@@ -76,6 +77,29 @@ class PredictionFolder:
 
     def __repr__(self) -> str:
         return f"PredictionFolder({str(self.path)!r})"
+
+    @staticmethod
+    def folder_name(manifest: PredictionManifest) -> str:
+        """`{model name}__{dataset}__{level}__{timestamp}`, only for humans to read."""
+        timestamp = manifest.created_at.astimezone(UTC).strftime("%Y-%m-%d-%H%M%S")
+        return (
+            f"{manifest.model_name}__{manifest.dataset_name}__"
+            f"{manifest.subdivision_level}__{timestamp}"
+        )
+
+    @staticmethod
+    def create(predictions: Path, manifest: PredictionManifest) -> "PredictionFolder":
+        """Creates a new prediction folder in `predictions/` and writes its manifest.
+
+        Raises `FileExistsError` if the folder exists, which takes two
+        predictions of the same model started within the same second.
+        """
+        path = predictions / PredictionFolder.folder_name(manifest)
+        predictions.mkdir(parents=True, exist_ok=True)
+        path.mkdir()
+        folder = PredictionFolder(path)
+        manifest.save(folder.manifest_path)
+        return folder
 
     @property
     def manifest_path(self) -> Path:

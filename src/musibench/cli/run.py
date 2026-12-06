@@ -13,10 +13,10 @@ guards that.
 
 import argparse
 import sys
-from importlib.metadata import PackageNotFoundError, version
 from typing import Protocol
 
-from . import check_command, metrics_command
+from ..version import package_version
+from . import check_command, metrics_command, predict_command
 
 
 class Command(Protocol):
@@ -38,17 +38,10 @@ class Command(Protocol):
 
 
 COMMANDS: list[Command] = [
+    predict_command,
     check_command,
     metrics_command,
 ]
-
-
-def package_version() -> str:
-    """The installed version, or a placeholder when running from a source tree."""
-    try:
-        return version("musibench")
-    except PackageNotFoundError:
-        return "unknown (not installed)"
 
 
 def build_parser() -> argparse.ArgumentParser:

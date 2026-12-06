@@ -42,8 +42,5 @@ def execute(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
     if report.selection.samples:
         print("\n".join(report.summary_lines()))
 
-    if report.warnings:
-        print()
-        print("Warnings:")
-        for warning in report.warnings:
-            print(f"  - {warning}")
+    for line in report.warning_lines():
+        print(line)

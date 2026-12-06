@@ -142,8 +142,8 @@ def select_samples(
 2. Write `prediction.json` (unless resuming), with `created_at` and all options.
 3. For each batch of `--batch-size` samples:
    1. Create a temporary folder and, in it, one folder per sample at its relative path, holding copies of the input files.
-   2. Run the command with the sample folders appended, with `subprocess.run` and `--timeout`, capturing the end of the error output.
-   3. For each sample, move everything except the input files into `pages/{sample}/`, including subfolders, and write `execution.json`: the duration of the call divided by the number of samples, and the error (exit code and the end of the error output) for samples missing an output.
+   2. Run the command with the sample folders appended, with `--timeout`, capturing the end of the error output. The command runs in a session of its own, so that a timeout or Ctrl+C kills the whole process tree (an adapter script and the model it started), not only the script.
+   3. For each sample, move everything except the input files into `pages/{sample}/`, including subfolders, replacing what the folder held before (after `--resume`), and write `execution.json`: the duration of the call divided by the number of samples, and the error (exit code and the end of the error output) for samples missing an output.
    4. Delete the temporary folder.
 4. Print the summary (complete samples, and missing outputs per file).
 

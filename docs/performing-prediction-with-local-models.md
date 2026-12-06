@@ -95,10 +95,16 @@ adapters/zeus.sh /tmp/musibench-xyz/{page}/Staves/2 /tmp/musibench-xyz/{page}/St
 
 The sample folders are temporary and hold **copies** of the gold input files, so your model can neither read the gold transcriptions nor accidentally write into the dataset. After the call, Musibench moves everything your model wrote into the prediction folder. That includes subfolders: a page-level model may write its intermediate staff-level results into e.g. `Staves/3/` of the sample folder, and they are kept for inspection, but not evaluated (see [Prediction folder structure](prediction-folder-structure.md#pages)).
 
-When it finishes, it prints a summary:
+It prints a line after each call, and a summary when it finishes:
 
 ```
-Predicted 260 samples of UFAL.OmniOMR (test split, Staves level) in 9 calls, 2 min
+Prediction: predictions/zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-135851
+[1/9] 32 samples in 22 s, exit code 1, 1 missing an output
+[2/9] 32 samples in 19 s
+...
+[9/9] 4 samples in 16 s
+
+Predicted 260 samples of UFAL.OmniOMR (test split, Staves level) in 9 calls, 3 min
   257 complete
     3 missing transcription.musicxml
 ```
@@ -111,7 +117,7 @@ That's it. The prediction is ready to be [evaluated](evaluating-a-prediction.md)
 For every sample, Musibench writes an [`execution.json`](prediction-folder-structure.md#executionjson) next to the outputs with:
 
 - **the time**, which gives you the *time* metric without implementing anything. It is the duration of the call divided by the number of samples in it.
-- **the error**, if the call failed: the exit code and the last lines of the command's error output, attached to the samples of that call that are missing an output.
+- **the error**, if the call failed: the exit code and the last lines of the command's error output, attached to the samples of that call that are missing an output. The error output belongs to the whole call, so with batches larger than one it may describe other samples of the call too. The standard output of the command is not kept.
 
 A failed call is not a problem for the run: Musibench moves on to the next batch. When evaluated, every missing output counts as a 100% error and is counted by the *failures* metric (see [Metrics API](metrics-api.md#failures)).
 
@@ -156,7 +162,7 @@ mkdir -p /tmp/try && cp datasets/UFAL.OmniOMR/{page}/Staves/2/image.jpg /tmp/try
 adapters/zeus.sh /tmp/try && ls /tmp/try
 ```
 
-**The run was interrupted** — resume it. Musibench runs the command again only for samples that are still missing an output:
+**The run was interrupted** — resume it. Musibench runs the command again only for samples that are still missing an output, with the command and options recorded in `prediction.json`, and replaces what those samples had in `pages/`. Samples whose call had finished are kept, and an interrupted call leaves nothing behind:
 
 ```bash
 musibench predict --resume predictions/zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-135851

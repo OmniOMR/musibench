@@ -60,6 +60,11 @@ class CheckReport:
         expected = len(self.manifest.output_files)
         return sum(1 for present in self.outputs.values() if len(present) == expected)
 
+    def incomplete(self) -> list[SampleId]:
+        """The samples missing at least one output file, sorted."""
+        expected = len(self.manifest.output_files)
+        return sorted(sample for sample, present in self.outputs.items() if len(present) < expected)
+
     def missing(self) -> dict[str, int]:
         """For each output file, in the manifest's order, how many samples miss it."""
         present = Counter(name for names in self.outputs.values() for name in names)
@@ -76,15 +81,25 @@ class CheckReport:
 
     def describe(self) -> str:
         """`UFAL.OmniOMR 1.0 (test split, Staves level, 260 samples)`."""
-        manifest = self.manifest
-        split = f"{manifest.split} split"
-        if manifest.splits_file != "splits.json":
-            split += f" of {manifest.splits_file}"
         samples = plural(len(self.selection.samples), "sample")
         return (
-            f"{manifest.dataset_name} {manifest.dataset_version} "
-            f"({split}, {manifest.subdivision_level} level, {samples})"
+            f"{self.manifest.dataset_name} {self.manifest.dataset_version} "
+            f"({describe_split(self.manifest)}, {samples})"
         )
+
+    def warning_lines(self) -> list[str]:
+        """The warnings, under a heading and after an empty line, or nothing."""
+        if not self.warnings:
+            return []
+        return ["", "Warnings:", *(f"  - {warning}" for warning in self.warnings)]
+
+
+def describe_split(manifest: PredictionManifest) -> str:
+    """`test split, Staves level`, naming the splits file unless it is the default."""
+    split = f"{manifest.split} split"
+    if manifest.splits_file != "splits.json":
+        split += f" of {manifest.splits_file}"
+    return f"{split}, {manifest.subdivision_level} level"
 
 
 def check_prediction(folder: PredictionFolder, workspace: Workspace) -> CheckReport:
