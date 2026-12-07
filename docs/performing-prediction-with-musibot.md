@@ -37,12 +37,12 @@ PIPELINE                           LEVEL    INPUT      OUTPUTS
 mzk-page@2                         Page     image.jpg  layout.json, transcription.musicxml
 mzk-staff@1                        Staves   image.jpg  transcription.musicxml, transcription.lmx?
 ayce-long@2026-08-03-192253-final  Staves   image.jpg  transcription.musicxml, transcription.lmx
-pmcg-slice@1                       not usable: produces a different subdivision level than it reads
+pmcg-slice@1                       not usable: writes nothing at the level it reads
 pmcg-glue@1                        not usable: reads several subdivision levels at once
 ...
 ```
 
-Musibench reads the subdivision level, the input and the outputs from the pipeline's Musibot [signature](https://github.com/OmniOMR/musibot/blob/main/docs/signatures.md), so you do not have to specify them. Pipelines that cannot be evaluated on their own are listed as *not usable*, together with the reason (see [Which pipelines can be used](#which-pipelines-can-be-used)). Single models deployed to Musibot are listed too (like `ayce-long` above) and can be used the same way as pipelines.
+Musibench reads the subdivision level, the input and the outputs from the pipeline's Musibot [signature](https://github.com/OmniOMR/musibot/blob/main/docs/signatures.md), so you do not have to specify them. Pipelines that cannot be evaluated on their own are listed as *not usable*, together with the reason (see [Which pipelines can be used](#which-pipelines-can-be-used)). An output marked `?` is optional: it is evaluated if the pipeline writes it for at least one sample. Single models deployed to Musibot are listed too (like `ayce-long` above) and can be used the same way as pipelines.
 
 
 ## Step 2: Run the prediction
@@ -55,12 +55,18 @@ musibench predict --pipeline mzk-page@2 --dataset UFAL.OmniOMR
 
 That's all. Musibench goes through all pages of the OmniOMR test split and, for each one, uploads its `image.jpg` to Musibot, runs the pipeline, downloads the outputs into the prediction folder and deletes the page from Musibot again. Several samples are in flight at once (see `--concurrency` below).
 
-When it finishes, it prints a summary:
+It prints a line for each sample as Musibot returns it, with the error if the pipeline failed on it, and a summary at the end:
 
 ```
-Predicted 20 samples of UFAL.OmniOMR (test split, Page level) with mzk-page@2 in 3 min
+Prediction: predictions/mzk-page-2__UFAL.OmniOMR__Page__2026-12-04-135851
+[1/20] 11ccf60d-…_519e029d-… in 48 s, failed: No staves found in the image
+[2/20] 1d507bc2-…_319410a3-… in 51 s
+...
+
+Predicted 20 samples of UFAL.OmniOMR (test split, Page level) with mzk-page@2 in 4 min
   19 complete
-   1 failed: No staves found in the image
+   1 missing layout.json
+   1 missing transcription.musicxml
 ```
 
 The prediction is written to `predictions/mzk-page-2__UFAL.OmniOMR__Page__2026-12-04-135851/` and is ready to be [evaluated](evaluating-a-prediction.md).
@@ -93,7 +99,6 @@ Network trouble (a dropped connection, a restarting deployment, a busy server an
 | `--split` | Split to predict. Default `test`. |
 | `--splits-file` | Splits file in the dataset root. Default `splits.json`. |
 | `--model` | Name of the model in reports and the prediction folder name. Default `{pipeline name}-{version}`, e.g. `mzk-page-2`. |
-| `--level` | Only needed for pipelines that accept several subdivision levels, to choose one. Otherwise it is read from the signature. |
 | `--concurrency` | How many samples are processed by Musibot at once. Default 4. Ask the administrator how many workers the deployment has; more samples in flight than workers only makes the queue longer. |
 
 The pipeline, the deployment URL (never the token) and the other options are recorded in the prediction's `prediction.json`.
@@ -115,6 +120,8 @@ Musibench evaluates a model on one subdivision level: what comes out of a sample
 **Intermediate outputs at other levels are kept for inspection, but not evaluated.** `mzk-page` also writes the staves it cut out of the page and their transcriptions (`Staves/{*s}/...`). Musibench downloads them into the prediction's `pages/` folder along with everything else, e.g. `pages/{page}/Staves/3/transcription.musicxml`, so you can look at how a staff was transcribed before the pipeline glued the staves into the page-level score. They are never evaluated: these are the pipeline's own staves, numbered by the pipeline, so `Staves/3` here is not necessarily staff `3` of the gold data.
 
 **Pipelines that only cross levels cannot be used**, such as `pmcg-slice` (page in, staves out) or `pmcg-glue` (staves in, page out). Evaluate the pipeline they are a part of instead.
+
+The exact rules, including optional inputs (never sent, because the sample folder also holds the gold) and optional outputs, are in [Musibot signatures](musibot-signatures.md).
 
 
 ## Your data leaves your machine

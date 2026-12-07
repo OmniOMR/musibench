@@ -157,7 +157,7 @@ A sample's outputs are moved only after the call has ended, so an interrupted ru
 
 `musibot_runner.py` implements [Performing prediction with Musibot](performing-prediction-with-musibot.md) on top of `MusibotClient.process_pages` of the [Musibot python client](https://github.com/OmniOMR/musibot/tree/main/components/python-client): the input files of each sample are sent as a Musibot page, at the paths the pipeline's signature expects, and all the files the pipeline wrote are downloaded into `pages/{sample}/`. The client already deletes the Musibot page afterwards, keeps `--concurrency` pages in flight, and waits out network trouble. The runner adds the mapping between samples and Musibot pages, and `execution.json`.
 
-`signatures.py` decides from a pipeline's signature whether it can be used, at which level, with which inputs and outputs. These rules are not specified yet (see the TODO in the [README](../README.md#todo)), so this module is the last one to be written.
+`signatures.py` decides from a pipeline's signature whether it can be used, at which level, with which inputs and outputs, as [Musibot signatures](musibot-signatures.md) specifies.
 
 ### `musibench check`
 
@@ -284,7 +284,7 @@ Each step ends with something a user can run, and with its tests.
 4. **Invisible header normalization.** (done) `evaluation/header.py`, the *header-normalization* pseudo-metric and its summary line, the normalization version in `binding.json`, with tests on made-up pairs where the [rule](invisible-header-normalization.md#the-rule) applies, does not apply and refuses. At the end, OMR-NED on OmniOMR staves is computed on normalized predictions.
 5. **The report.** (done) `report/` without renderings first (all tables, charts, the PDF), then the cards with MuseScore renderings for OMR-NED.
 6. **The other metrics**, one at a time, each with its reference test and its report support: CollabScore edit rates (shares `musicdiff_io.py` with OMR-NED; done), SER for LMX and for kern (done), TEDn (done).
-7. **Musibot.** The signature rules (specified first, see the TODO in the [README](../README.md#todo)), `signatures.py`, `musibot_runner.py`, `musibench musibot-pipelines` and the `musibot` runner of `musibench predict`.
+7. **Musibot.** The signature rules (specified in [Musibot signatures](musibot-signatures.md)), `signatures.py`, `musibot_runner.py`, `musibench musibot-pipelines` and the `musibot` runner of `musibench predict` (done).
 
 mAP for layout and objects comes after these, once its reference implementation is chosen. It is one more metric module and needs no change elsewhere: its diagnostics and renderings (boxes over the input image) fit the same protocol. If its reference implementation needs a [metric environment](metric-environments.md), that step builds the environment machinery too.
 
