@@ -148,7 +148,17 @@ class ScoreToRender:
     musicxml: str
 
 
-Figure = Image | ScoreToRender
+@dataclass(frozen=True)
+class Alignment:
+    """Two token sequences aligned pair by pair, which the report lays out as text."""
+
+    caption: str
+    pairs: tuple[tuple[str | None, str | None], ...]
+    """`(gold, predicted)`: equal or substituted, `(gold, None)` deleted, `(None, predicted)`
+    inserted."""
+
+
+Figure = Image | ScoreToRender | Alignment
 
 
 @dataclass(frozen=True)

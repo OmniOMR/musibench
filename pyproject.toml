@@ -97,6 +97,9 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
+# Reference code copied from research repositories stays exactly as it was
+# written, so that it can be compared with the original (docs/architecture.md).
+extend-exclude = ["src/musibench/metrics/vendor/*/"]
 
 # The rule set is named rather than left to ruff's default, because that
 # default is not stable across ruff versions: 0.16 enables some 415 rules where
@@ -133,3 +136,10 @@ mypy_path = "src"
 ignore_missing_imports = true
 check_untyped_defs = true
 disallow_untyped_defs = true
+
+# Reference code copied unchanged (docs/architecture.md): its functions are
+# checked, but not required to be annotated, because annotating them would
+# change them.
+[[tool.mypy.overrides]]
+module = "musibench.metrics.vendor.*"
+disallow_untyped_defs = false

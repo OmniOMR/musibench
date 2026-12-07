@@ -1,0 +1,1 @@
+measure key:fifths:0 time beats:4 beat-type:4 print-object:no clef:G2 B4 quarter C5 quarter D5 quarter E5 quarter measure F5 half F5 half measure G5 eighth stem:up beam:begin G5 eighth beam:end A5 quarter rest quarter B5 quarter measure B5 whole

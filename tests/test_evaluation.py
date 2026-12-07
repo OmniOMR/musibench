@@ -47,6 +47,7 @@ def test_default_bindings() -> None:
     assert bindings == [
         MetricBinding("omr-ned", "transcription.musicxml", "transcription.musicxml"),
         MetricBinding("collabscore-edit-rate", "transcription.musicxml", "transcription.musicxml"),
+        MetricBinding("ser-lmx", "transcription.musicxml", "transcription.lmx"),
         MetricBinding("header-normalization", "transcription.musicxml", "transcription.musicxml"),
         MetricBinding("failures", None, "transcription.musicxml"),
         MetricBinding("failures", None, "transcription.lmx"),
@@ -55,6 +56,7 @@ def test_default_bindings() -> None:
     assert [binding.folder_name for binding in bindings] == [
         OMR_NED,
         COLLABSCORE,
+        "ser-lmx__transcription.musicxml__transcription.lmx",
         HEADER,
         "failures__transcription.musicxml",
         "failures__transcription.lmx",

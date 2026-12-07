@@ -86,6 +86,8 @@ jobs:
           required = [
               "musibench/py.typed",
               "musibench/report/assets/report.css",
+              "musibench/metrics/vendor/smt/kern.py",
+              "musibench/metrics/vendor/smt/LICENSE",
           ]
           missing = [name for name in required if name not in names]
           if missing:

@@ -75,6 +75,6 @@ The normalization has its own version, `1.0.0`, recorded in the `binding.json` o
 
 ## Limits
 
-- **MusicXML only.** The LMX functions work on MusicXML, and the datasets with invisible headers are in MusicXML only. A prediction in MEI or \*\*kern compared with MusicXML gold is not normalized.
+- **MusicXML only.** The LMX functions work on MusicXML, and the datasets with invisible headers are in MusicXML only. A prediction in MEI or \*\*kern compared with MusicXML gold is not normalized. An LMX prediction is not normalized either: [SER for LMX](metrics/ser.md#ser-lmx) brings the gold's invisible header to the LMX placeholder instead, as Zeus prepares its data, because LMX cannot say that a clef is invisible.
 - **The gold must say what is drawn.** The rule trusts the gold's `print-object`. A gold file that marks a clef as visible where none is drawn makes the rule skip a staff it should normalize. That is a bug in the dataset, to be fixed there. Known cases: the page-level gold of Dolores marks every header clef as visible, so Dolores pages are not normalized, while its staves, grandstaves and systems are.
 - **Only the header.** A clef or key change in the middle of a part is never normalized: it is drawn, and the model has to read it.

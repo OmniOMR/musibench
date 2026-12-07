@@ -231,9 +231,11 @@ def test_the_metrics_command(workspace: Workspace) -> None:
 
     assert result.returncode == 0, result.stderr
     assert result.stdout.splitlines() == [
-        "METRIC                 KIND        GOLD FILES                        PREDICTED FILES",
-        "omr-ned                comparison  transcription.{musicxml,mei,krn}  "
+        "METRIC                 KIND           GOLD FILES                        PREDICTED FILES",
+        "omr-ned                comparison     transcription.{musicxml,mei,krn}  "
         "transcription.{musicxml,mei,krn}",
-        "collabscore-edit-rate  comparison  transcription.{musicxml,mei,krn}  "
+        "collabscore-edit-rate  comparison     transcription.{musicxml,mei,krn}  "
         "transcription.{musicxml,mei,krn}",
+        "ser-lmx                introspection  transcription.musicxml            transcription.lmx",
+        "ser-kern               introspection  transcription.krn                 transcription.krn",
     ]

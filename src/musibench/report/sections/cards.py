@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ...metrics.base import Image, RendersSamples, SampleView, ScoreToRender
+from ...metrics.base import Alignment, Image, RendersSamples, SampleView, ScoreToRender
 from ...samples import SampleId
 from ..common import sample_cell, sample_label, sample_rows, section
 from ..data import Column, ReportData
@@ -177,6 +177,8 @@ def card_html(data: ReportData, card: Card, renderings: dict[int, Rendering] | N
         for item in card.view.figures:
             if isinstance(item, Image):
                 content.append(figure(item.caption, item.data, item.media_type))
+            elif isinstance(item, Alignment):
+                content.append(alignment(item))
             elif renderings is None:
                 content.append(
                     el(
@@ -207,6 +209,40 @@ def describe_change(kind: str, change: Any) -> str:
 def relative_raw(data: ReportData, card: Card) -> str:
     assert card.raw_file is not None
     return str(card.raw_file.relative_to(data.folder.path))
+
+
+def alignment(item: Alignment) -> Html:
+    """The pairs as columns of two tokens, wrapping like text; a gap is an empty cell."""
+    pairs = []
+    for gold, predicted in item.pairs:
+        if predicted is None:
+            kind = "deleted"
+        elif gold is None:
+            kind = "inserted"
+        else:
+            kind = "equal" if gold == predicted else "substituted"
+        pairs.append(
+            el(
+                "span",
+                el("span", gold if gold is not None else "", class_="gold"),
+                el("span", predicted if predicted is not None else "", class_="predicted"),
+                class_=f"pair {kind}",
+            )
+        )
+    legend = el(
+        "span",
+        el("span", "substituted", class_="pair substituted"),
+        " ",
+        el("span", "deleted", class_="pair deleted"),
+        " ",
+        el("span", "inserted", class_="pair inserted"),
+        class_="legend",
+    )
+    return el(
+        "figure",
+        el("figcaption", item.caption, " ", legend),
+        el("div", pairs, class_="alignment"),
+    )
 
 
 def figure(caption: str, payload: bytes, media_type: str) -> Html:

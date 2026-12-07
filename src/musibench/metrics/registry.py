@@ -53,6 +53,8 @@ REGISTRY: tuple[RegisteredMetric, ...] = (
         "CollabScoreEditRate",
         page="metrics/collabscore.md",
     ),
+    RegisteredMetric("ser-lmx", "musibench.metrics.ser", "SerLmx", page="metrics/ser.md"),
+    RegisteredMetric("ser-kern", "musibench.metrics.ser", "SerKern", page="metrics/ser.md"),
     RegisteredMetric(
         "header-normalization",
         "musibench.evaluation.header",

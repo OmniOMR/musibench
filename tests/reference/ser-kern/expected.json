@@ -1,0 +1,63 @@
+{
+    "smt": "20d8240",
+    "pairs": {
+        "as-smt-scores-it": {
+            "gold_scored": "*clefF4\t*clefG2\n*k[]\t*k[]\n*M4/4\t*M4/4\n=\t=\n4C\t4c 4e 4g\n4G\t4d\n2C\t2e\n=\t=\n1CC\t1c\n==\t==\n*-\t*-",
+            "predicted_scored": "*clefF4\t*clefG2\n*k[]\t*k[]\n*M4/4\t*M4/4\n=\t=\n4C\t4c 4e 4g\n4G\t4d\n2C\t2e\n=\t=\n1CC\t1c\n==\t==\n*-\t*-",
+            "SER": 0.0
+        },
+        "bekern": {
+            "gold_scored": "*clefF4\t*clefG2\n*k[]\t*k[]\n*M4/4\t*M4/4\n=\t=\n4C\t4c 4e 4g\n4G\t4d\n2C\t2e\n=\t=\n1CC\t1c\n==\t==\n*-\t*-",
+            "predicted_scored": "*clefF4\t*clefG2\n*k[]\t*k[]\n*M4/4\t*M4/4\n=\t=\n4C\t4c 4e 4g\n4G\t4d\n2C\t2e\n=\t=\n1CC\t1c\n==\t==\n*-\t*-",
+            "SER": 0.0
+        },
+        "empty-prediction": {
+            "gold_scored": "*clefF4\t*clefG2\n*k[]\t*k[]\n*M4/4\t*M4/4\n=\t=\n4C\t4c 4e 4g\n4G\t4d\n2C\t2e\n=\t=\n1CC\t1c\n==\t==\n*-\t*-",
+            "predicted_scored": "",
+            "SER": 100.0
+        },
+        "extra-cell": {
+            "gold_scored": "*clefF4\t*clefG2\n*k[]\t*k[]\n*M4/4\t*M4/4\n=\t=\n4C\t4c 4e 4g\n4G\t4d\n2C\t2e\n=\t=\n1CC\t1c\n==\t==\n*-\t*-",
+            "predicted_scored": "*clefF4\t*clefG2\n*k[]\t*k[]\n*M4/4\t*M4/4\n=\t=\n4C\t4c 4e 4g\n4G\t4d\t4r\n2C\t2e\n=\t=\n1CC\t1c\n==\t==\n*-\t*-",
+            "SER": 4.444444444444445
+        },
+        "identical": {
+            "gold_scored": "*clefF4\t*clefG2\n*k[]\t*k[]\n*M4/4\t*M4/4\n=\t=\n4C\t4c 4e 4g\n4G\t4d\n2C\t2e\n=\t=\n1CC\t1c\n==\t==\n*-\t*-",
+            "predicted_scored": "*clefF4\t*clefG2\n*k[]\t*k[]\n*M4/4\t*M4/4\n=\t=\n4C\t4c 4e 4g\n4G\t4d\n2C\t2e\n=\t=\n1CC\t1c\n==\t==\n*-\t*-",
+            "SER": 0.0
+        },
+        "missing-chord-note": {
+            "gold_scored": "*clefF4\t*clefG2\n*k[]\t*k[]\n*M4/4\t*M4/4\n=\t=\n4C\t4c 4e 4g\n4G\t4d\n2C\t2e\n=\t=\n1CC\t1c\n==\t==\n*-\t*-",
+            "predicted_scored": "*clefF4\t*clefG2\n*k[]\t*k[]\n*M4/4\t*M4/4\n=\t=\n4C\t4c 4g\n4G\t4d\n2C\t2e\n=\t=\n1CC\t1c\n==\t==\n*-\t*-",
+            "SER": 2.2222222222222223
+        },
+        "missing-line": {
+            "gold_scored": "*clefF4\t*clefG2\n*k[]\t*k[]\n*M4/4\t*M4/4\n=\t=\n4C\t4c 4e 4g\n4G\t4d\n2C\t2e\n=\t=\n1CC\t1c\n==\t==\n*-\t*-",
+            "predicted_scored": "*clefF4\t*clefG2\n*k[]\t*k[]\n*M4/4\t*M4/4\n=\t=\n4C\t4c 4e 4g\n2C\t2e\n=\t=\n1CC\t1c\n==\t==\n*-\t*-",
+            "SER": 8.88888888888889
+        },
+        "not-utf8": {
+            "gold_scored": "*clefF4\t*clefG2\n*k[]\t*k[]\n*M4/4\t*M4/4\n=\t=\n4C\t4c 4e 4g\n4G\t4d\n2C\t2e\n=\t=\n1CC\t1c\n==\t==\n*-\t*-",
+            "predicted": "not UTF-8"
+        },
+        "one-spine": {
+            "gold_scored": "*clefG2\n*M3/4\n=\n4c\n4d\n4e\n==\n*-",
+            "predicted_scored": "*clefG2\n*M3/4\n=\n4c\n4f\n4e\n==\n*-",
+            "SER": 6.666666666666667
+        },
+        "stem-pieces": {
+            "gold_scored": "*clefF4\t*clefG2\n*k[]\t*k[]\n*M4/4\t*M4/4\n=\t=\n4C\t4c 4e 4g\n4G\t4d\n2C\t2e\n=\t=\n1CC\t1c\n==\t==\n*-\t*-",
+            "predicted_scored": "*clefF4\t*clefG2\n*k[]\t*k[]\n*M4/4\t*M4/4\n=\t=\n4C\t4c 4e 4g\n4G\t4d \n2C\t2e\n=\t=\n1CC\t1c \n==\t==\n*-\t*-",
+            "SER": 4.444444444444445
+        },
+        "wrong-pitch": {
+            "gold_scored": "*clefF4\t*clefG2\n*k[]\t*k[]\n*M4/4\t*M4/4\n=\t=\n4C\t4c 4e 4g\n4G\t4d\n2C\t2e\n=\t=\n1CC\t1c\n==\t==\n*-\t*-",
+            "predicted_scored": "*clefF4\t*clefG2\n*k[]\t*k[]\n*M4/4\t*M4/4\n=\t=\n4C\t4c 4e 4g\n4A\t4d\n2C\t2e\n=\t=\n1CC\t1c\n==\t==\n*-\t*-",
+            "SER": 2.2222222222222223
+        }
+    },
+    "split": {
+        "pairs": 10,
+        "SER": 13.333333333333334
+    }
+}

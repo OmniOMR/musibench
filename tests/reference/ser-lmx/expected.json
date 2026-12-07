@@ -1,0 +1,77 @@
+{
+    "linearized-musicxml": "2.0.0-alpha1",
+    "zeus": "02f2579",
+    "olimpic": "f4f45ac",
+    "pairs": {
+        "edits": {
+            "gold_lmx": "measure key:fifths:0 time beats:4 beat-type:4 clef:G2 C4 quarter D4 quarter E4 quarter F4 quarter measure G4 half G4 half measure A4 eighth stem:up beam:begin A4 eighth beam:end B4 quarter rest quarter C5 quarter measure C5 whole",
+            "SER": 11.11111111111111,
+            "SER-nt": 11.11111111111111
+        },
+        "empty-prediction": {
+            "gold_lmx": "measure key:fifths:0 time beats:4 beat-type:4 clef:G2 C4 quarter D4 quarter E4 quarter F4 quarter measure G4 half G4 half measure A4 eighth stem:up beam:begin A4 eighth beam:end B4 quarter rest quarter C5 quarter measure C5 whole",
+            "SER": 100.0,
+            "SER-nt": 100.0
+        },
+        "final-newline": {
+            "gold_lmx": "measure key:fifths:0 time beats:4 beat-type:4 clef:G2 C4 quarter D4 quarter E4 quarter F4 quarter measure G4 half G4 half measure A4 eighth stem:up beam:begin A4 eighth beam:end B4 quarter rest quarter C5 quarter measure C5 whole",
+            "SER": 0.0,
+            "SER-nt": 0.0
+        },
+        "grandstaff": {
+            "gold_lmx": "measure key:fifths:0 time beats:4 beat-type:4 clef:G2 staff:1 clef:F4 staff:2 C4 voice:1 quarter staff:1 D4 quarter E4 quarter F4 quarter backup whole C3 voice:2 whole staff:2 measure G4 voice:1 half staff:1 G4 half backup whole G2 voice:2 whole staff:2 measure A4 voice:1 eighth stem:up staff:1 beam:begin A4 eighth beam:end B4 quarter rest quarter C5 quarter backup whole F2 voice:2 half staff:2 G2 half measure C5 voice:1 whole staff:1 backup whole C3 voice:2 whole staff:2",
+            "SER": 0.0,
+            "SER-nt": 0.0
+        },
+        "identical": {
+            "gold_lmx": "measure key:fifths:0 time beats:4 beat-type:4 clef:G2 C4 quarter D4 quarter E4 quarter F4 quarter measure G4 half G4 half measure A4 eighth stem:up beam:begin A4 eighth beam:end B4 quarter rest quarter C5 quarter measure C5 whole",
+            "SER": 0.0,
+            "SER-nt": 0.0
+        },
+        "invisible-c-clef": {
+            "gold_lmx": "measure key:fifths:0 time beats:4 beat-type:4 print-object:no clef:G2 B4 quarter C5 quarter D5 quarter E5 quarter measure F5 half F5 half measure G5 eighth stem:up beam:begin G5 eighth beam:end A5 quarter rest quarter B5 quarter measure B5 whole",
+            "SER": 0.0,
+            "SER-nt": 0.0
+        },
+        "invisible-c-clef-read": {
+            "gold_lmx": "measure key:fifths:0 time beats:4 beat-type:4 print-object:no clef:G2 B4 quarter C5 quarter D5 quarter E5 quarter measure F5 half F5 half measure G5 eighth stem:up beam:begin G5 eighth beam:end A5 quarter rest quarter B5 quarter measure B5 whole",
+            "SER": 32.432432432432435,
+            "SER-nt": 32.432432432432435
+        },
+        "invisible-f-clef-and-key": {
+            "gold_lmx": "measure key:fifths:0 time beats:4 beat-type:4 print-object:no clef:G2 A5 quarter B5 quarter C6 quarter D6 quarter measure E6 half E6 half measure F6 eighth stem:up beam:begin F6 eighth beam:end G6 quarter rest quarter A6 quarter measure A6 whole",
+            "SER": 0.0,
+            "SER-nt": 0.0
+        },
+        "invisible-grandstaff-key": {
+            "gold_lmx": "measure key:fifths:0 time beats:4 beat-type:4 clef:G2 staff:1 clef:F4 staff:2 C4 voice:1 quarter staff:1 D4 quarter E4 quarter F4 quarter backup whole C3 voice:2 whole staff:2 measure G4 voice:1 half staff:1 G4 half backup whole G2 voice:2 whole staff:2 measure A4 voice:1 eighth stem:up staff:1 beam:begin A4 eighth beam:end B4 quarter rest quarter C5 quarter backup whole F2 voice:2 half staff:2 G2 half measure C5 voice:1 whole staff:1 backup whole C3 voice:2 whole staff:2",
+            "SER": 0.0,
+            "SER-nt": 0.0
+        },
+        "invisible-mid-part-clef": {
+            "gold": "not converted: ValueError: The input <part> element contains an invisible clef at part onset of PartOnset(measure_index=2, measure_onset=MeasureOnset(value=ActualDuration(value=0, divisions=10080))). Invisible clefs are only allowed at onset 0 (header clefs)."
+        },
+        "not-utf8": {
+            "gold_lmx": "measure key:fifths:0 time beats:4 beat-type:4 clef:G2 C4 quarter D4 quarter E4 quarter F4 quarter measure G4 half G4 half measure A4 eighth stem:up beam:begin A4 eighth beam:end B4 quarter rest quarter C5 quarter measure C5 whole",
+            "predicted": "not UTF-8"
+        },
+        "too-much": {
+            "gold_lmx": "measure key:fifths:0 time beats:4 beat-type:4 clef:G2 C4 quarter D4 quarter E4 quarter F4 quarter measure G4 half G4 half measure A4 eighth stem:up beam:begin A4 eighth beam:end B4 quarter rest quarter C5 quarter measure C5 whole",
+            "SER": 200.0,
+            "SER-nt": 200.0
+        },
+        "tuplets": {
+            "gold_lmx": "measure key:fifths:0 time beats:4 beat-type:4 clef:G2 C5 eighth 3in2 stem:down beam:begin tuplet:start C5 eighth 3in2 C5 eighth 3in2 beam:end tuplet:stop E5 quarter G5 half measure G4 half G4 half measure A4 eighth stem:up beam:begin A4 eighth beam:end B4 quarter rest quarter C5 quarter measure C5 whole",
+            "SER": 10.869565217391305,
+            "SER-nt": 0.0
+        },
+        "two-parts": {
+            "gold": "not converted: AssertionError: Too many parts in the MusicXML file at /home/jirka/ufal/musibench/tests/reference/ser-lmx/gold/two-parts/transcription.musicxml"
+        }
+    },
+    "split": {
+        "pairs": 11,
+        "SER": 26.70807453416149,
+        "SER-nt": 25.94142259414226
+    }
+}
