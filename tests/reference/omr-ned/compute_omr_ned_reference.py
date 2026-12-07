@@ -5,9 +5,9 @@ function returns, the one `diff_ml_training` calls for each pair of files
 (`None` for a pair `musicdiff` skips). For the split, it records the overall
 score of `diff_ml_training` itself, over the pairs whose files have the same
 name, which is all that it compares. Run from the repository root after
-`make_scores.py`:
+`make_omr_ned_scores.py`:
 
-    .venv/bin/python tests/reference/omr-ned/compute_reference.py
+    .venv/bin/python tests/reference/omr-ned/compute_omr_ned_reference.py
 """
 
 import json

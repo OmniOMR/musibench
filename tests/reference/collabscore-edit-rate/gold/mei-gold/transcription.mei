@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://music-encoding.org/schema/5.1/mei-CMN.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<?xml-model href="https://music-encoding.org/schema/5.1/mei-CMN.rng" type="application/xml" schematypens="http://purl.oclc.org/dsdl/schematron"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1+CMN">
+   <meiHead>
+      <fileDesc>
+         <titleStmt>
+            <title />
+         </titleStmt>
+         <pubStmt>
+            <unpub />
+         </pubStmt>
+      </fileDesc>
+      <encodingDesc>
+         <appInfo>
+            <application version="4.0.2">
+               <name>converter21</name>
+            </application>
+         </appInfo>
+      </encodingDesc>
+      <workList>
+         <work xml:id="work0_encoded_10754208" type="encoded" />
+      </workList>
+   </meiHead>
+   <music decls="#work0_encoded_10754208">
+      <body>
+         <mdiv>
+            <score>
+               <scoreDef>
+                  <staffGrp>
+                     <staffDef n="1" lines="5">
+                        <clef xml:id="clef-zwdwjnivgq" shape="G" line="2" />
+                        <keySig xml:id="keysig-zwdwjkgvci" sig="0" />
+                        <meterSig xml:id="metersig-zwdwjkghtg" count="4" unit="4" />
+                     </staffDef>
+                  </staffGrp>
+               </scoreDef>
+               <section>
+                  <measure n="1">
+                     <staff n="1">
+                        <layer>
+                           <note xml:id="note-zwdwjkgkuq" dur="4" pname="c" oct="4" />
+                           <note xml:id="note-zwdwjkgqrw" dur="4" pname="d" oct="4" />
+                           <note xml:id="note-zwdwjkgsps" dur="4" pname="e" oct="4" />
+                           <note xml:id="note-zwdwjkhdim" dur="4" pname="f" oct="4" />
+                        </layer>
+                     </staff>
+                  </measure>
+                  <measure n="2">
+                     <staff n="1">
+                        <layer>
+                           <note xml:id="note-zwdwjkgwce" dur="2" pname="g" oct="4" />
+                           <note xml:id="note-zwdwjkgtyu" dur="2" pname="g" oct="4" />
+                        </layer>
+                     </staff>
+                  </measure>
+                  <measure n="3">
+                     <staff n="1">
+                        <layer>
+                           <beam xml:id="beam-zwdwjkguei">
+                              <note xml:id="note-zwdwjkgkqy" dur="8" pname="a" oct="4" stem.dir="up" />
+                              <note xml:id="note-zwdwjkgyhk" dur="8" pname="a" oct="4" stem.dir="up" />
+                           </beam>
+                           <note xml:id="note-zwdwjkgyui" dur="4" pname="b" oct="4" />
+                           <rest xml:id="rest-zwdwjkgzbs" dur="4" />
+                           <note xml:id="note-zwdwjkgzky" dur="4" pname="c" oct="5" />
+                        </layer>
+                     </staff>
+                  </measure>
+                  <measure n="4">
+                     <staff n="1">
+                        <layer>
+                           <note xml:id="note-zwdwjkgzmu" dur="1" pname="c" oct="5" />
+                        </layer>
+                     </staff>
+                  </measure>
+               </section>
+            </score>
+         </mdiv>
+      </body>
+   </music>
+</mei>

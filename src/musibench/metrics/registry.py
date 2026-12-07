@@ -48,6 +48,12 @@ class RegisteredMetric:
 REGISTRY: tuple[RegisteredMetric, ...] = (
     RegisteredMetric("omr-ned", "musibench.metrics.omr_ned", "OmrNed", page="metrics/omr-ned.md"),
     RegisteredMetric(
+        "collabscore-edit-rate",
+        "musibench.metrics.collabscore",
+        "CollabScoreEditRate",
+        page="metrics/collabscore.md",
+    ),
+    RegisteredMetric(
         "header-normalization",
         "musibench.evaluation.header",
         "HeaderNormalization",

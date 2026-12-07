@@ -28,6 +28,7 @@ from musibench.workspace import Workspace
 GOLD = DATA / "datasets" / FIXTURE_DATASET
 OMR_NED = "omr-ned__transcription.musicxml__transcription.musicxml"
 HEADER = "header-normalization__transcription.musicxml"
+COLLABSCORE = "collabscore-edit-rate__transcription.musicxml__transcription.musicxml"
 
 WITHOUT_TOOLS = {**os.environ, "MUSESCORE": "none", "CHROMIUM": "none"}
 """The report is built without rendering scores or printing the PDF, which take seconds."""
@@ -45,6 +46,7 @@ def test_default_bindings() -> None:
 
     assert bindings == [
         MetricBinding("omr-ned", "transcription.musicxml", "transcription.musicxml"),
+        MetricBinding("collabscore-edit-rate", "transcription.musicxml", "transcription.musicxml"),
         MetricBinding("header-normalization", "transcription.musicxml", "transcription.musicxml"),
         MetricBinding("failures", None, "transcription.musicxml"),
         MetricBinding("failures", None, "transcription.lmx"),
@@ -52,6 +54,7 @@ def test_default_bindings() -> None:
     ]
     assert [binding.folder_name for binding in bindings] == [
         OMR_NED,
+        COLLABSCORE,
         HEADER,
         "failures__transcription.musicxml",
         "failures__transcription.lmx",
@@ -246,7 +249,7 @@ def test_an_evaluation(workspace: Workspace, prediction: PredictionFolder) -> No
         ("failed", "missing file"),
         ("ok", None),
     ]
-    assert list(failures[1]["error"]) == ["omr-ned"]
+    assert list(failures[1]["error"]) == ["omr-ned", "collabscore-edit-rate"]
     assert failures[2]["error"] == {"execution": "exit code 1"}
     assert aggregates(prediction, "failures__transcription.musicxml")["split"]["values"] == {
         "failed": 2.0,
@@ -264,14 +267,18 @@ def test_the_summary(workspace: Workspace, prediction: PredictionFolder) -> None
     ned = aggregates(prediction, OMR_NED)["split"]["values"]["NED"]
     start = result.stdout.index("Evaluated ")
     summary = result.stdout[start:].split("\n\nWarnings:")[0].splitlines()
+    cs = aggregates(prediction, COLLABSCORE)["split"]["values"]
     assert summary == [
         "Evaluated my-model-2026-11-30 on Musibench.Fixture (test split, Staves level, 4 samples)",
         "",
-        "omr-ned               gold transcription.musicxml  vs. predicted transcription.musicxml",
-        f"                      NED {100 * ned:.2f} %   (1 of 4 samples skipped)",
-        "header-normalization  transcription.musicxml 0 of 4 samples",
-        "failures              transcription.musicxml 2 (50.00 %)",
-        "time                  total 6.0 s   3.0 s per sample   (2 of 4 samples timed)",
+        "omr-ned                gold transcription.musicxml  vs. predicted transcription.musicxml",
+        f"                       NED {100 * ned:.2f} %   (1 of 4 samples skipped)",
+        "collabscore-edit-rate  gold transcription.musicxml  vs. predicted transcription.musicxml",
+        f"                       CS-notes {100 * cs['CS-notes']:.2f} %   "
+        f"CS-context {100 * cs['CS-context']:.2f} %   CS-lyrics —   (1 of 4 samples skipped)",
+        "header-normalization   transcription.musicxml 0 of 4 samples",
+        "failures               transcription.musicxml 2 (50.00 %)",
+        "time                   total 6.0 s   3.0 s per sample   (2 of 4 samples timed)",
     ]
 
 
@@ -391,7 +398,7 @@ def test_an_invisible_header_is_normalized_before_comparing(
 
     assert result.returncode == 0, result.stderr
     assert "header-normalization (transcription.musicxml): 4 samples to check" in result.stdout
-    assert "header-normalization  transcription.musicxml 1 of 4 samples (clef 1, key 1)" in (
+    assert "header-normalization   transcription.musicxml 1 of 4 samples (clef 1, key 1)" in (
         result.stdout
     )
     assert "The invisible headers of 1 predicted MusicXML file were rewritten" in result.stdout

@@ -2,10 +2,10 @@
 
 The scores are made up here, so that the test data is ours to license. Each
 pair targets something `musicdiff` handles in its own way. Run from the
-repository root, then `compute_reference.py` to compute the expected values:
+repository root, then `compute_omr_ned_reference.py` to compute the expected values:
 
-    .venv/bin/python tests/reference/omr-ned/make_scores.py
-    .venv/bin/python tests/reference/omr-ned/compute_reference.py
+    .venv/bin/python tests/reference/omr-ned/make_omr_ned_scores.py
+    .venv/bin/python tests/reference/omr-ned/compute_omr_ned_reference.py
 """
 
 import shutil

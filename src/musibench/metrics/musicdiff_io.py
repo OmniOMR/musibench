@@ -51,6 +51,41 @@ def empty_score() -> Any:
     return m21.stream.Score()
 
 
+class MusicdiffRun:
+    """One comparison of a sample by `musicdiff`, as `_diff_omr_ned_metrics` does it.
+
+    `pred` is `None` for a missing prediction, compared as an empty score.
+    """
+
+    def __init__(self, gold: Path, pred: Path | None, detail: Any) -> None:
+        from musicdiff import AnnScore, Comparison
+
+        self.detail = detail
+        self.predicted_score: Any = empty_score() if pred is None else parse_predicted(pred)
+        self.gold_score: Any = parse_gold(gold)
+        if len(list(self.gold_score.parts)) == 0:
+            raise GoldUnusable("the gold score has no parts")
+        self.annotated_predicted: Any = AnnScore(self.predicted_score, detail)
+        self.annotated_gold: Any = AnnScore(self.gold_score, detail)
+        self.operations: list[Any]
+        self.operations, self.edit_distance = Comparison.annotated_scores_diff(
+            self.annotated_predicted, self.annotated_gold
+        )
+
+    def mark(self) -> None:
+        """Marks the operations on both scores, in red, as `musicdiff` visualizes them."""
+        from musicdiff import Visualization
+
+        Visualization.mark_diffs(self.predicted_score, self.gold_score, self.operations)
+
+
+def default_detail() -> Any:
+    """`DetailLevel.Default`, what OMR-NED compares."""
+    from musicdiff import DetailLevel
+
+    return DetailLevel.Default
+
+
 def marked_musicxml(score: Any) -> str:
     """A score marked by `Visualization.mark_diffs`, as MusicXML to render.
 

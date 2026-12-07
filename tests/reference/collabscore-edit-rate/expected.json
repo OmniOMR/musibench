@@ -1,0 +1,359 @@
+{
+    "musicdiff": "6.0",
+    "collabscore": "f6f2330",
+    "pairs": {
+        "chord": {
+            "notes": {
+                "operations": 2,
+                "gold": 14,
+                "by_name": {
+                    "noteins": 2
+                },
+                "rate": "14.29"
+            },
+            "context": {
+                "operations": 0,
+                "gold": 3,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "lyrics": {
+                "operations": 0,
+                "gold": 0,
+                "by_name": {},
+                "rate": "N/A"
+            },
+            "all_operations": 2
+        },
+        "extra-notes": {
+            "notes": {
+                "operations": 20,
+                "gold": 4,
+                "by_name": {
+                    "notedel": 16,
+                    "noteins": 4
+                },
+                "rate": "500.00"
+            },
+            "context": {
+                "operations": 0,
+                "gold": 3,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "lyrics": {
+                "operations": 0,
+                "gold": 0,
+                "by_name": {},
+                "rate": "N/A"
+            },
+            "all_operations": 20
+        },
+        "identical": {
+            "notes": {
+                "operations": 0,
+                "gold": 12,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "context": {
+                "operations": 0,
+                "gold": 3,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "lyrics": {
+                "operations": 0,
+                "gold": 0,
+                "by_name": {},
+                "rate": "N/A"
+            },
+            "all_operations": 0
+        },
+        "invented-lyrics": {
+            "notes": {
+                "operations": 0,
+                "gold": 12,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "context": {
+                "operations": 0,
+                "gold": 3,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "lyrics": {
+                "operations": 3,
+                "gold": 0,
+                "by_name": {
+                    "lyricdel": 3
+                },
+                "rate": "N/A"
+            },
+            "all_operations": 3
+        },
+        "kern-gold": {
+            "notes": {
+                "operations": 0,
+                "gold": 7,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "context": {
+                "operations": 1,
+                "gold": 2,
+                "by_name": {
+                    "extradel": 1
+                },
+                "rate": "50.00"
+            },
+            "lyrics": {
+                "operations": 0,
+                "gold": 0,
+                "by_name": {},
+                "rate": "N/A"
+            },
+            "all_operations": 2
+        },
+        "lyrics": {
+            "notes": {
+                "operations": 0,
+                "gold": 12,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "context": {
+                "operations": 0,
+                "gold": 3,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "lyrics": {
+                "operations": 3,
+                "gold": 10,
+                "by_name": {
+                    "lyricedit": 1,
+                    "lyricins": 2
+                },
+                "rate": "30.00"
+            },
+            "all_operations": 3
+        },
+        "mei-gold": {
+            "notes": {
+                "operations": 1,
+                "gold": 12,
+                "by_name": {
+                    "headedit": 1
+                },
+                "rate": "8.33"
+            },
+            "context": {
+                "operations": 0,
+                "gold": 3,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "lyrics": {
+                "operations": 0,
+                "gold": 0,
+                "by_name": {},
+                "rate": "N/A"
+            },
+            "all_operations": 1
+        },
+        "missing-bar": {
+            "notes": {
+                "operations": 0,
+                "gold": 12,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "context": {
+                "operations": 0,
+                "gold": 3,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "lyrics": {
+                "operations": 0,
+                "gold": 0,
+                "by_name": {},
+                "rate": "N/A"
+            },
+            "all_operations": 1
+        },
+        "not-xml": {
+            "predicted": "cannot be parsed: ParseError",
+            "gold": {
+                "notes": 12,
+                "context": 3,
+                "lyrics": 0
+            }
+        },
+        "piano": {
+            "notes": {
+                "operations": 2,
+                "gold": 17,
+                "by_name": {
+                    "notedel": 1,
+                    "noteins": 1
+                },
+                "rate": "11.76"
+            },
+            "context": {
+                "operations": 0,
+                "gold": 6,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "lyrics": {
+                "operations": 0,
+                "gold": 0,
+                "by_name": {},
+                "rate": "N/A"
+            },
+            "all_operations": 2
+        },
+        "wrong-accidental": {
+            "notes": {
+                "operations": 1,
+                "gold": 12,
+                "by_name": {
+                    "accidentdel": 1
+                },
+                "rate": "8.33"
+            },
+            "context": {
+                "operations": 0,
+                "gold": 3,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "lyrics": {
+                "operations": 0,
+                "gold": 0,
+                "by_name": {},
+                "rate": "N/A"
+            },
+            "all_operations": 1
+        },
+        "wrong-clef": {
+            "notes": {
+                "operations": 0,
+                "gold": 12,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "context": {
+                "operations": 1,
+                "gold": 3,
+                "by_name": {
+                    "extrasymboledit": 1
+                },
+                "rate": "33.33"
+            },
+            "lyrics": {
+                "operations": 0,
+                "gold": 0,
+                "by_name": {},
+                "rate": "N/A"
+            },
+            "all_operations": 1
+        },
+        "wrong-duration": {
+            "notes": {
+                "operations": 3,
+                "gold": 12,
+                "by_name": {
+                    "headedit": 1,
+                    "notedel": 1,
+                    "noteins": 1
+                },
+                "rate": "25.00"
+            },
+            "context": {
+                "operations": 0,
+                "gold": 3,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "lyrics": {
+                "operations": 0,
+                "gold": 0,
+                "by_name": {},
+                "rate": "N/A"
+            },
+            "all_operations": 3
+        },
+        "wrong-key": {
+            "notes": {
+                "operations": 2,
+                "gold": 12,
+                "by_name": {
+                    "accidentdel": 2
+                },
+                "rate": "16.67"
+            },
+            "context": {
+                "operations": 0,
+                "gold": 3,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "lyrics": {
+                "operations": 0,
+                "gold": 0,
+                "by_name": {},
+                "rate": "N/A"
+            },
+            "all_operations": 3
+        },
+        "wrong-pitch": {
+            "notes": {
+                "operations": 2,
+                "gold": 12,
+                "by_name": {
+                    "notedel": 1,
+                    "noteins": 1
+                },
+                "rate": "16.67"
+            },
+            "context": {
+                "operations": 0,
+                "gold": 3,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "lyrics": {
+                "operations": 0,
+                "gold": 0,
+                "by_name": {},
+                "rate": "N/A"
+            },
+            "all_operations": 2
+        },
+        "wrong-time": {
+            "notes": {
+                "operations": 0,
+                "gold": 12,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "context": {
+                "operations": 0,
+                "gold": 3,
+                "by_name": {},
+                "rate": "0.00"
+            },
+            "lyrics": {
+                "operations": 0,
+                "gold": 0,
+                "by_name": {},
+                "rate": "N/A"
+            },
+            "all_operations": 1
+        }
+    }
+}

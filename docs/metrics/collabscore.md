@@ -19,7 +19,7 @@ Musibench reproduces the code of the CollabScore repository exactly, including i
 
 For one sample, as in `compare_single_score` of `csd_utils.py`:
 
-1. **Parse both files** with music21 and **annotate them** with `musicdiff` at the detail level `NotesAndRests | Signatures | Lyrics`. This is the level of the published results (`csd_utils.py -d notesandrests signatures lyrics`), not the script's default `allobjects`: only this level reproduces the published gold counts and operations. It compares notes and rests (pitches, note heads, dots, accidentals, and beams and tuplets as part of the note), clefs, key and time signatures, and lyrics. It does not compare ties, articulations, ornaments, directions, barlines or slurs.
+1. **Parse both files** with music21, the same way as for [OMR-NED](omr-ned.md#how-it-is-computed), and **annotate them** with `musicdiff` at the detail level `NotesAndRests | Signatures | Lyrics`. This is the level of the published results (`csd_utils.py -d notesandrests signatures lyrics`), not the script's default `allobjects`: only this level reproduces the published gold counts and operations. It compares notes and rests (pitches, note heads, dots, accidentals, and beams and tuplets as part of the note), clefs, key and time signatures, and lyrics. It does not compare ties, articulations, ornaments, directions, barlines or slurs.
 2. **Compute the list of edit operations** with `Comparison.annotated_scores_diff(predicted, gold)`, the same as for OMR-NED.
 3. **Count the gold objects** of each category (`ScoreStats`): the annotated notes and rests (a chord counts as one), the extras (at this detail level: clefs, key and time signatures), and the lyrics, over all bars of all parts.
 4. **Count the operations** of each category (`MdiffScoreReport.sublist`). Each operation counts as 1, whatever its cost. The categories are these fixed lists of operation names (`MdiffOp` in `diff_classes.py`):
@@ -41,7 +41,9 @@ For one sample, as in `compare_single_score` of `csd_utils.py`:
 Some consequences of this definition, which Musibench keeps so that its numbers equal CollabScore's:
 
 - **A wrong pitch counts as two operations.** `musicdiff` aligns the notes of a measure and reports a note with a different pitch as a deleted note and an inserted note (`notedel` + `noteins`), both in the notes list. The same holds for a wrong octave. A missing or extra accidental is one operation.
-- **Operations not in any list are not counted.** The most important are measure insertions and deletions (`insbar`, `delbar`). `musicdiff` reports a whole missing or extra measure as one such operation, without listing its notes, so **the notes of a missing measure do not count in `CS-notes`** (they do count in [OMR-NED](omr-ned.md), with the measure's full notation size). The others are rare at this detail level: `editbeam`, tuplet and grace-note edits, `extracontentedit`, `extrainfoedit`, and `lyricnumedit` and `lyricidedit` (verse numbers and names).
+- **Operations not in any list are not counted.** The most important are measure insertions and deletions (`insbar`, `delbar`). `musicdiff` reports a whole missing or extra measure as one such operation, without listing its notes, so **the notes of a missing measure do not count in `CS-notes`** (they do count in [OMR-NED](omr-ned.md), with the measure's full notation size). The same holds for a whole missing or extra part (`inspart`, `delpart`).
+- **A wrong key or time signature is not counted.** `musicdiff` reports a key signature with another number of sharps or flats, or a time signature with other numbers, as `extrainfoedit`, which is in no list. `CS-context` counts only a clef with another symbol (`extrasymboledit`) and a missing or extra clef, key or time signature (`extradel`, `extrains`). The accidentals that a wrong key signature makes the notes display do count in `CS-notes`. This is the same in `musicdiff` 5.1 and 6.0.
+- **The others are rare at this detail level:** `editbeam`, tuplet and grace-note edits, `extracontentedit`, and `lyricnumedit` and `lyricidedit` (verse numbers and names).
 - **A small and a large error count the same.** A syllable with one wrong letter is 1 operation, the same as a completely wrong syllable.
 - **The value can exceed 100 %**, because extra objects in the prediction add operations but not gold objects.
 
@@ -59,6 +61,8 @@ The CollabScore repository stores its per-score results in `results/{score}_repo
 
 The current CollabScore code does not run on `musicdiff` 6.0, which replaced the operation tuples with `DiffOperation` objects (`TypeError: 'DiffOperation' object is not subscriptable` in `csd_utils.py`). Musibench reads the operation names from `DiffOperation.name` instead; on 87 OmniOMR test samples, its counts were identical to the CollabScore classes run on `musicdiff` 5.1.
 
+Musibench's reference test, in `tests/reference/collabscore-edit-rate/`, keeps checking this. Its made-up pairs each target one rule of this page (a wrong pitch, a wrong accidental, a chord, a missing measure, more predicted notes than gold ones, a wrong clef, key and time signature, edited and invented lyrics, a piano staff, gold in MEI and \*\*kern), and its expected values are computed by the classes of `diff_classes.py` (commit `f6f2330`) on the operations of `musicdiff` 6.0. Musibench gets the same counts of operations and gold objects for every pair, and the same rates as `MdiffScoreReport.metric`. The operation names of these pairs are the same in `musicdiff` 5.1.
+
 
 ## Aggregation
 
@@ -73,13 +77,14 @@ The CollabScore repository computes the rates **per score only** and has no data
 | --- | --- | --- |
 | No gold lyrics | `N/A` | no per-sample value. Invented lyrics on such a sample still add their operations to page and split values. |
 | No gold extras, or no gold notes | division by zero (only lyrics are guarded) | no per-sample value, the same as for lyrics |
-| Predicted file missing or unparseable | the score is skipped with a printed error (`compare_collection` catches the exception) | failure, evaluated as an empty score: every gold object is deleted, 100 % |
+| Predicted file missing or unparseable | the score is skipped with a printed error (`compare_collection` catches the exception) | failure, and every gold object counts as one deleted object: 100 % in each category. Musibench does not compare with an empty score, as it does for OMR-NED: `musicdiff` reports a missing part as one `inspart`, which no category counts, so an empty prediction would get 0 %, the best value. |
+| Gold file with no parts | the comparison runs, and the rates divide by zero | skipped (`gold not usable`), the same as for [OMR-NED](omr-ned.md) |
 
 
 ## In the report
 
-- **Sample cards** show the `musicdiff` marks, the same as for [OMR-NED](omr-ned.md#in-the-report).
-- **Operations by name**: for each category, how often each operation occurred, the same as the per-score detail pages of the CollabScore repository.
+- **Sample cards** show the `musicdiff` marks, the same as for [OMR-NED](omr-ned.md#in-the-report), of the comparison at the CollabScore detail level, and a line per category with its operations, e.g. "notes: noteins 3, notedel 2". Marked operations that no category counts (a missing measure, a wrong key signature) are listed on a line of their own, "not counted: insbar 1".
+- **Operations by name**: for each category, how often each operation occurred over all evaluated samples, the same as the per-score detail pages of the CollabScore repository, and the operations not counted, so that a reader sees how much the rates leave out.
 
 
 ## `musicdiff` version
