@@ -55,6 +55,7 @@ REGISTRY: tuple[RegisteredMetric, ...] = (
     ),
     RegisteredMetric("ser-lmx", "musibench.metrics.ser", "SerLmx", page="metrics/ser.md"),
     RegisteredMetric("ser-kern", "musibench.metrics.ser", "SerKern", page="metrics/ser.md"),
+    RegisteredMetric("tedn", "musibench.metrics.tedn", "Tedn", page="metrics/tedn.md"),
     RegisteredMetric(
         "header-normalization",
         "musibench.evaluation.header",

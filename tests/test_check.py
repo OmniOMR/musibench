@@ -238,4 +238,6 @@ def test_the_metrics_command(workspace: Workspace) -> None:
         "transcription.{musicxml,mei,krn}",
         "ser-lmx                introspection  transcription.musicxml            transcription.lmx",
         "ser-kern               introspection  transcription.krn                 transcription.krn",
+        "tedn                   comparison     transcription.musicxml            "
+        "transcription.musicxml",
     ]

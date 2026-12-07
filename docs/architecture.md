@@ -283,7 +283,7 @@ Each step ends with something a user can run, and with its tests.
 3. **Evaluation with OMR-NED.** (done) `evaluation/` complete, the metric protocol and registry, *failures*, *time* and OMR-NED with its reference test. At the end, `musibench evaluate` computes OMR-NED, prints the summary, and writes `metrics/`; evaluating again computes only what changed.
 4. **Invisible header normalization.** (done) `evaluation/header.py`, the *header-normalization* pseudo-metric and its summary line, the normalization version in `binding.json`, with tests on made-up pairs where the [rule](invisible-header-normalization.md#the-rule) applies, does not apply and refuses. At the end, OMR-NED on OmniOMR staves is computed on normalized predictions.
 5. **The report.** (done) `report/` without renderings first (all tables, charts, the PDF), then the cards with MuseScore renderings for OMR-NED.
-6. **The other metrics**, one at a time, each with its reference test and its report support: CollabScore edit rates (shares `musicdiff_io.py` with OMR-NED; done), SER for LMX and for kern (done), TEDn.
+6. **The other metrics**, one at a time, each with its reference test and its report support: CollabScore edit rates (shares `musicdiff_io.py` with OMR-NED; done), SER for LMX and for kern (done), TEDn (done).
 7. **Musibot.** The signature rules (specified first, see the TODO in the [README](../README.md#todo)), `signatures.py`, `musibot_runner.py`, `musibench musibot-pipelines` and the `musibot` runner of `musibench predict`.
 
 mAP for layout and objects comes after these, once its reference implementation is chosen. It is one more metric module and needs no change elsewhere: its diagnostics and renderings (boxes over the input image) fit the same protocol. If its reference implementation needs a [metric environment](metric-environments.md), that step builds the environment machinery too.
@@ -291,4 +291,6 @@ mAP for layout and objects comes after these, once its reference implementation 
 
 ## Open questions
 
-- **A time limit per sample in evaluation.** TEDn can take minutes on a long system, and a pathological prediction could take much longer. A limit per sample (`--sample-timeout`), after which the sample counts as `failed` with the reason `timeout`, would keep one sample from blocking an evaluation, but it adds a status that the [Prediction folder structure](prediction-folder-structure.md#samplesjsonl) does not define yet, and makes the values depend on the speed of the machine. Decide once TEDn is implemented and its real times on OmniOMR are known.
+None at the moment.
+
+A time limit per sample in evaluation was considered for TEDn, which takes minutes and gigabytes on large trees. It would have added a status that the [Prediction folder structure](prediction-folder-structure.md#samplesjsonl) does not define, and made the values depend on the speed of the machine. TEDn has a limit on the size of the gold part instead ([TEDn](metrics/tedn.md#limitations)), which bounds its time and memory and is the same on every machine. A metric found to need such a bound later gets its own, in its definition.

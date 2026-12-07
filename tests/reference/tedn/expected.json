@@ -1,0 +1,51 @@
+{
+    "zss": "1.2.0",
+    "olimpic": "f4f45ac",
+    "pairs": {
+        "dynamics": {
+            "edit_cost": 6,
+            "gold_cost": 80
+        },
+        "edits": {
+            "edit_cost": 8,
+            "gold_cost": 76
+        },
+        "grandstaff": {
+            "edit_cost": 4,
+            "gold_cost": 130
+        },
+        "grandstaff-as-staff": {
+            "edit_cost": 56,
+            "gold_cost": 130
+        },
+        "identical": {
+            "edit_cost": 2,
+            "gold_cost": 76
+        },
+        "not-xml": {
+            "edit_cost": 76,
+            "gold_cost": 76
+        },
+        "too-much": {
+            "edit_cost": 30,
+            "gold_cost": 76
+        },
+        "tuplets": {
+            "edit_cost": 26,
+            "gold_cost": 106
+        },
+        "two-parts": {
+            "gold": "refused: OLiMPiC asserts a single part"
+        },
+        "two-predicted-parts": {
+            "edit_cost": 76,
+            "gold_cost": 76
+        }
+    },
+    "split": {
+        "pairs": 9,
+        "edit_cost": 284,
+        "gold_cost": 826,
+        "TEDn": 34.38256658595642
+    }
+}

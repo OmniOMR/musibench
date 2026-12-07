@@ -51,14 +51,33 @@ This is exactly what OLiMPiC's `zeus/tedn_metric.py` does over a dataset.
 
 ## Differences from the reference
 
-- **Predicted MusicXML instead of predicted LMX.** OLiMPiC's `TEDn_lmx_xml` takes an LMX prediction and delinearizes it to MusicXML. Musibench takes `transcription.musicxml` from the model and applies to it the same preparation as to the gold (fractional durations, single part). For a model that outputs LMX, delinearizing its output with `lmx` gives the same input as in OLiMPiC.
-- **Failures.** A missing or unparseable prediction is evaluated as an empty `<part>`, as OLiMPiC does when delinearization crashes: 100 %.
+- **Predicted MusicXML instead of predicted LMX.** OLiMPiC's `TEDn_lmx_xml` takes an LMX prediction and delinearizes it to MusicXML. Musibench takes `transcription.musicxml` from the model and applies to it the same preparation as to the gold (fractional durations, single part). For a model that outputs LMX, delinearizing its output with the `lmx` package gives the same input as in OLiMPiC, except where the two LMX versions decode differently: on the 258 Zeus staves of the OmniOMR test split, OLiMPiC on the LMX and Musibench on the MusicXML that the `lmx` Decoder made of it give the same costs for 257, and the other one differs by 1, because OLiMPiC's older delinearizer infers a sharp on one note that the `lmx` package does not.
+- **Failures.** A missing or unparseable prediction is evaluated as an empty `<part>`, as OLiMPiC does when delinearization crashes: 100 %. A prediction that is not a `<score-partwise>` with exactly one part, or whose durations come before any `<divisions>`, cannot be prepared like the gold, and counts as unparseable.
+- **Invisible headers.** As for every comparison of MusicXML with MusicXML, a prediction whose invisible header the [invisible header normalization](../invisible-header-normalization.md) rewrote is compared in its normalized form.
+- **A size limit**, see [Limitations](#limitations).
 
 
 ## Limitations
 
-- **Speed.** The tree edit distance grows about quadratically with the size of the tree. One system (about 4 measures) takes 30 to 120 seconds. TEDn is practical at the `Staves`, `Grandstaves` and `Systems` levels, not at the `Page` level.
+- **Time and memory.** The tree edit distance (`zss`) needs time and memory that grow faster than quadratically with the size of the trees. Measured with the gold compared to itself, by the number of elements of the prepared gold part:
+
+  | Sample | Elements | Time | Peak memory |
+  | --- | --- | --- | --- |
+  | median OmniOMR system | 433 | 0.2 s | 0.04 GB |
+  | 90th percentile OmniOMR system | 1145 | 5 s | 0.5 GB |
+  | largest OmniOMR system | 1798 | 18 s | 1.7 GB |
+  | largest OLiMPiC test grandstaff | 2314 | 70 s | 6.9 GB |
+  | median single-part OmniOMR page | 4161 | 72 s | 8.9 GB |
+  | largest OLiMPiC grandstaff (train split) | 3119 | 225 s | 17.6 GB |
+
+  Staves take hundredths of a second. With `--jobs`, several large samples run at once, and their memory adds up.
+- **At most 2500 elements in the gold part.** A larger gold is skipped (`gold not usable`, with its size in the error), so that one sample cannot exhaust the machine's memory. The limit is part of the metric's definition, the same on every machine, unlike a time limit. It keeps every staff, grandstaff and system of the test splits of OLiMPiC (largest 2314) and OmniOMR (1526), and all but 2 of the 2157 Dolores test systems; it leaves out most pages, where TEDn is not practical anyway. A prediction much larger than its gold makes the comparison slower too, but its size is bounded by the length a model writes.
 - **One part only.** The reference implementation requires a score with exactly one part (a grandstaff is one part with two staves). Scores with more parts are refused, and Musibench reports them as skipped.
+
+
+## In the report
+
+TEDn does not draw its samples: when it is the primary value, the cards show the input image and the values only. It has no tables of its own.
 
 
 ## Citing

@@ -88,6 +88,8 @@ jobs:
               "musibench/report/assets/report.css",
               "musibench/metrics/vendor/smt/kern.py",
               "musibench/metrics/vendor/smt/LICENSE",
+              "musibench/metrics/vendor/olimpic/TEDn.py",
+              "musibench/metrics/vendor/olimpic/LICENSE.txt",
           ]
           missing = [name for name in required if name not in names]
           if missing:

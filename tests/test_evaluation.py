@@ -48,6 +48,7 @@ def test_default_bindings() -> None:
         MetricBinding("omr-ned", "transcription.musicxml", "transcription.musicxml"),
         MetricBinding("collabscore-edit-rate", "transcription.musicxml", "transcription.musicxml"),
         MetricBinding("ser-lmx", "transcription.musicxml", "transcription.lmx"),
+        MetricBinding("tedn", "transcription.musicxml", "transcription.musicxml"),
         MetricBinding("header-normalization", "transcription.musicxml", "transcription.musicxml"),
         MetricBinding("failures", None, "transcription.musicxml"),
         MetricBinding("failures", None, "transcription.lmx"),
@@ -57,6 +58,7 @@ def test_default_bindings() -> None:
         OMR_NED,
         COLLABSCORE,
         "ser-lmx__transcription.musicxml__transcription.lmx",
+        "tedn__transcription.musicxml__transcription.musicxml",
         HEADER,
         "failures__transcription.musicxml",
         "failures__transcription.lmx",
@@ -251,7 +253,7 @@ def test_an_evaluation(workspace: Workspace, prediction: PredictionFolder) -> No
         ("failed", "missing file"),
         ("ok", None),
     ]
-    assert list(failures[1]["error"]) == ["omr-ned", "collabscore-edit-rate"]
+    assert list(failures[1]["error"]) == ["omr-ned", "collabscore-edit-rate", "tedn"]
     assert failures[2]["error"] == {"execution": "exit code 1"}
     assert aggregates(prediction, "failures__transcription.musicxml")["split"]["values"] == {
         "failed": 2.0,
@@ -270,6 +272,9 @@ def test_the_summary(workspace: Workspace, prediction: PredictionFolder) -> None
     start = result.stdout.index("Evaluated ")
     summary = result.stdout[start:].split("\n\nWarnings:")[0].splitlines()
     cs = aggregates(prediction, COLLABSCORE)["split"]["values"]
+    tedn = aggregates(prediction, "tedn__transcription.musicxml__transcription.musicxml")["split"][
+        "values"
+    ]["TEDn"]
     assert summary == [
         "Evaluated my-model-2026-11-30 on Musibench.Fixture (test split, Staves level, 4 samples)",
         "",
@@ -278,6 +283,8 @@ def test_the_summary(workspace: Workspace, prediction: PredictionFolder) -> None
         "collabscore-edit-rate  gold transcription.musicxml  vs. predicted transcription.musicxml",
         f"                       CS-notes {100 * cs['CS-notes']:.2f} %   "
         f"CS-context {100 * cs['CS-context']:.2f} %   CS-lyrics —   (1 of 4 samples skipped)",
+        "tedn                   gold transcription.musicxml  vs. predicted transcription.musicxml",
+        f"                       TEDn {100 * tedn:.2f} %   (1 of 4 samples skipped)",
         "header-normalization   transcription.musicxml 0 of 4 samples",
         "failures               transcription.musicxml 2 (50.00 %)",
         "time                   total 6.0 s   3.0 s per sample   (2 of 4 samples timed)",
