@@ -30,6 +30,10 @@ class RegisteredMetric:
     always_computed: bool = False
     """The pseudo-metrics: computed for every prediction, never chosen with `--metric`."""
 
+    by_default: bool = True
+    """Computed without `--metric`. TEDn is not: it is computed only when asked for, because
+    of its time and memory (docs/evaluating-a-prediction.md#metrics-computed-only-on-request)."""
+
     page: str = "metrics-api.md"
     """Its documentation page, relative to `docs/`, which reports link to."""
 
@@ -55,7 +59,9 @@ REGISTRY: tuple[RegisteredMetric, ...] = (
     ),
     RegisteredMetric("ser-lmx", "musibench.metrics.ser", "SerLmx", page="metrics/ser.md"),
     RegisteredMetric("ser-kern", "musibench.metrics.ser", "SerKern", page="metrics/ser.md"),
-    RegisteredMetric("tedn", "musibench.metrics.tedn", "Tedn", page="metrics/tedn.md"),
+    RegisteredMetric(
+        "tedn", "musibench.metrics.tedn", "Tedn", by_default=False, page="metrics/tedn.md"
+    ),
     RegisteredMetric(
         "header-normalization",
         "musibench.evaluation.header",

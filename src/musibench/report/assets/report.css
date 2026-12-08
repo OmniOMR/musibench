@@ -54,6 +54,7 @@ tbody tr:nth-child(even) { background: var(--stripe); }
 .none { color: var(--muted); }
 .introspection { color: var(--introspection); }
 td.page { overflow-wrap: anywhere; max-width: 320px; }
+td.score { max-width: 320px; }
 th.indented { padding-left: 28px; font-weight: normal; }
 tr.file th { font-weight: 600; }
 table.failures td:last-child { max-width: 640px; }

@@ -9,7 +9,7 @@ This guide shows how to compute metrics for a *Prediction* and read the report. 
 musibench evaluate predictions/zeus-ayce-2026-08-03__UFAL.OmniOMR__Staves__2026-12-04-135851
 ```
 
-That's all. Musibench looks at which files the model produced (the outputs listed in the prediction's `prediction.json`), picks all metrics that can evaluate them against the gold data of the dataset, computes them and prints the results:
+That's all. Musibench looks at which files the model produced (the outputs listed in the prediction's `prediction.json`), picks all metrics that can evaluate them against the gold data of the dataset (except [TEDn](#metrics-computed-only-on-request), which you have to ask for), computes them and prints the results:
 
 ```
 Evaluated zeus-ayce-2026-08-03 on UFAL.OmniOMR (test split, Staves level, 260 samples)
@@ -18,8 +18,6 @@ omr-ned                gold transcription.musicxml  vs. predicted transcription.
                        NED 14.21 %
 collabscore-edit-rate  gold transcription.musicxml  vs. predicted transcription.musicxml
                        notes 9.07 %   context 20.13 %   lyrics 34.96 %
-tedn                   gold transcription.musicxml  vs. predicted transcription.musicxml
-                       TEDn 12.84 %
 ser-lmx                gold transcription.musicxml  vs. predicted transcription.lmx   (introspection)
                        SER 6.38 %   SER-nt 6.21 %
 header-normalization   transcription.musicxml 61 of 260 samples (clef 41, key 30, time 12)
@@ -45,10 +43,11 @@ Open `reports/report.html` in the prediction folder in your browser. It goes fro
 
 1. **Summary** — the numbers above, plus how many samples failed and how many had no gold data for a metric.
 2. **Distributions** — for each metric, a chart of the per-sample values, with the median and the extremes. The dataset-level number is micro-averaged, while these are per sample, so the median can differ noticeably from it.
-3. **Pages** — every page with its values, worst first. For a staff-level prediction, a page's value is aggregated over its staves (micro-averaged again), and a second table lists all the staves.
-4. **Samples to look at** — the best, the median and the worst samples, each with its image, the gold and the predicted transcription rendered side by side, and what the metric found wrong (e.g. which notes were edited).
-5. **Metric-specific analyses** — e.g. for SER, which tokens are most often involved in edits.
-6. **Failures** — the samples with a missing or unparseable output, with the error the model reported (from `execution.json`).
+3. **Scores** — every score with its values, worst first. Pages are grouped into scores by the `title_description` and `author` of their `metadata.json`; the section is left out when the dataset does not tell scores apart.
+4. **Pages** — every page with its values, worst first. For a staff-level prediction, a page's value is aggregated over its staves (micro-averaged again), and a second table lists all the staves.
+5. **Samples to look at** — the best, the median and the worst samples, each with its image, the gold and the predicted transcription rendered side by side, and what the metric found wrong (e.g. which notes were edited).
+6. **Metric-specific analyses** — e.g. for SER, which tokens are most often involved in edits.
+7. **Failures** — the samples with a missing or unparseable output, with the error the model reported (from `execution.json`).
 
 Every sample in the report links to its folder in the prediction's `pages/`, so when something looks odd, you can open the predicted files themselves.
 
@@ -77,12 +76,12 @@ musibench metrics
 ```
 
 ```
-METRIC                 KIND           GOLD FILES                          PREDICTED FILES
-omr-ned                comparison     transcription.{musicxml,mei,krn}    transcription.{musicxml,mei,krn}
-collabscore-edit-rate  comparison     transcription.{musicxml,mei,krn}    transcription.{musicxml,mei,krn}
-tedn                   comparison     transcription.musicxml              transcription.musicxml
-ser-lmx                introspection  transcription.musicxml              transcription.lmx
-ser-kern               introspection  transcription.krn                   transcription.krn
+METRIC                 KIND           DEFAULT  GOLD FILES                          PREDICTED FILES
+omr-ned                comparison     yes      transcription.{musicxml,mei,krn}    transcription.{musicxml,mei,krn}
+collabscore-edit-rate  comparison     yes      transcription.{musicxml,mei,krn}    transcription.{musicxml,mei,krn}
+ser-lmx                introspection  yes      transcription.musicxml              transcription.lmx
+ser-kern               introspection  yes      transcription.krn                   transcription.krn
+tedn                   comparison     no       transcription.musicxml              transcription.musicxml
 ```
 
 Then name them with `--metric` (repeatable). Only these are computed, in addition to *failures* and *time*, which are always computed:
@@ -98,6 +97,17 @@ musibench evaluate predictions/... --metric omr-ned:transcription.mei:transcript
 ```
 
 The same metric can be used several times with different files. Each combination is reported separately.
+
+
+### Metrics computed only on request
+
+[TEDn](metrics/tedn.md) needs minutes and gigabytes of memory on large systems, and skips every sample whose gold is too large for it, so it is not computed by default. `musibench metrics` marks such metrics with `no` in its `DEFAULT` column. Ask for it with `--metric`:
+
+```bash
+musibench evaluate predictions/... --metric tedn
+```
+
+Because evaluation is [incremental](#evaluating-again), this adds TEDn to the metrics already computed, and the report shows all of them.
 
 
 ## Evaluating again
@@ -117,9 +127,9 @@ The report is then rebuilt from all metrics computed so far. Use `--recompute` t
 
 | Option | Meaning |
 | --- | --- |
-| `--metric` | Metric to compute, as `metric`, `metric:gold-file` or `metric:gold-file:predicted-file`. Repeatable. Default: all metrics that apply. |
+| `--metric` | Metric to compute, as `metric`, `metric:gold-file` or `metric:gold-file:predicted-file`. Repeatable. Default: all metrics that apply, except those computed only on request (TEDn). |
 | `--recompute` | Compute everything again, even what is already up to date. |
-| `--jobs` | How many samples are evaluated in parallel. Default: the number of CPU cores. Most metrics take well under a second per page (OMR-NED: about 0.25 s), but TEDn takes up to minutes per system and whole-score samples can take tens of seconds, so this matters on large datasets. |
+| `--jobs` | How many samples are evaluated in parallel. Default: the number of CPU cores. Most metrics take well under a second per page (OMR-NED: about 0.25 s), but TEDn (when asked for) takes up to minutes per system and whole-score samples can take tens of seconds, so this matters on large datasets. |
 
 
 ## When something goes wrong

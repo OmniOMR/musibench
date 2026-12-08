@@ -179,7 +179,7 @@ metrics/
 ├── omr-ned__transcription.musicxml__transcription.musicxml/
 │   ├── binding.json            (what was computed, with which version, and its value names)
 │   ├── samples.jsonl           (one line per sample: status, state, values, fingerprints)
-│   ├── aggregates.json         (state and values per page and for the whole split)
+│   ├── aggregates.json         (state and values per page, per score and for the whole split)
 │   └── diagnostics/            (optional, per-sample details for reports, mirrors pages/)
 │       └── {page name}/
 │           └── Staves/
@@ -275,7 +275,7 @@ A comparison binding that reads MusicXML compares the normalized file where ther
 
 #### `aggregates.json`
 
-The merged states and their values, for every page and for the whole split. Written last, when all samples are done:
+The merged states and their values, for every page, every score and the whole split. Written last, when all samples are done:
 
 ```json
 {
@@ -299,6 +299,23 @@ The merged states and their values, for every page and for the whole split. Writ
                 "NED": {"min": 0.0312, "p10": 0.0587, "median": 0.2265, "p90": 1.0, "max": 1.0}
             }
         }
+    ],
+    "scores": [
+        {
+            "title_description": "Missa in C [Kyrie]",
+            "author": null,
+            "pages": [
+                "dd8e642f-ff62-4b2a-b5a9-640fca0b3a52_1bc80148-4f7e-4304-881d-0ce336584db8",
+                "e1543dc3-229d-43a0-9b3a-f9d17b89cf09_f698e5a2-4628-4b63-b003-96d60565e705"
+            ],
+            "samples": 24, "ok": 22, "failed": 2, "skipped": 0,
+            "no_value": {"NED": 0},
+            "state": {"edit_distance": 1121, "gold_size": 2032, "predicted_size": 1651},
+            "values": {"NED": 0.3044},
+            "distribution": {
+                "NED": {"min": 0.0, "p10": 0.0412, "median": 0.1987, "p90": 0.9211, "max": 1.0}
+            }
+        }
     ]
 }
 ```
@@ -309,6 +326,10 @@ The merged states and their values, for every page and for the whole split. Writ
 - **`distribution`**: For each value, statistics over the per-sample values that are not `null`: minimum, 10th percentile, median, 90th percentile and maximum. Percentiles use linear interpolation between the closest ranks (as `numpy.percentile` does by default).
 
 Pages are listed in the order of `samples.jsonl`. At the `Page` level, each page is one sample, and its entry repeats that sample's values.
+
+**`scores`** groups the pages by score (see *SampleGroup* in [Domain model](domain-model.md)): by the pair of `title_description` and `author` in the page's `metadata.json` in the gold dataset. Each field is a string, `null` (unknown, or missing, also when the page has no `metadata.json`) or `false` (not applicable). **`pages`** lists the pages of the score that have samples, in the order of `samples.jsonl`, and the scores are in the order of their first page. A dataset without `metadata.json` has a single score, `null` by `null`, equal to the split.
+
+The metadata is read from the gold at every `musibench evaluate`. When it changes (a new minor version of the dataset), `aggregates.json` is written again, even if no sample is recomputed.
 
 
 #### `diagnostics/`

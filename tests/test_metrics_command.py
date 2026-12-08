@@ -67,8 +67,8 @@ def test_listing_skips_the_always_computed_metrics(
     metrics_command.execute(argparse.ArgumentParser(), argparse.Namespace())
 
     assert capsys.readouterr().out.splitlines() == [
-        "METRIC    KIND        GOLD FILES                        PREDICTED FILES",
-        "fake-ned  comparison  transcription.{musicxml,mei,krn}  transcription.musicxml",
+        "METRIC    KIND        DEFAULT  GOLD FILES                        PREDICTED FILES",
+        "fake-ned  comparison  yes      transcription.{musicxml,mei,krn}  transcription.musicxml",
     ]
 
 

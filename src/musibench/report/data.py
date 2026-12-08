@@ -20,7 +20,7 @@ from ..metrics.registry import REGISTRY, find
 from ..prediction.check import CheckReport, check_prediction
 from ..prediction.folder import Execution, InvalidExecution, PredictionFolder
 from ..prediction.manifest import parse_timestamp
-from ..samples import GoldSample, SampleId, SubdivisionLevel
+from ..samples import GoldSample, SampleId, Score, SubdivisionLevel
 from ..workspace import Workspace
 
 
@@ -44,6 +44,11 @@ class LoadedBinding:
     @property
     def pages(self) -> dict[str, dict[str, Any]]:
         return {page["page"]: page for page in self.aggregates["pages"]}
+
+    @property
+    def scores(self) -> dict[Score, dict[str, Any]]:
+        """Empty for an `aggregates.json` written before scores were aggregated."""
+        return {Score.from_json(score): score for score in self.aggregates.get("scores", [])}
 
     @property
     def is_normalized(self) -> bool:
@@ -122,6 +127,14 @@ class ReportData:
     @property
     def samples(self) -> list[GoldSample]:
         return self.check.selection.samples
+
+    @property
+    def scores(self) -> dict[Score, list[str]]:
+        """The pages with samples of each score, in the order of the samples."""
+        scores: dict[Score, list[str]] = {}
+        for page in dict.fromkeys(sample.id.page for sample in self.samples):
+            scores.setdefault(self.check.selection.scores.get(page, Score()), []).append(page)
+        return scores
 
     @property
     def primary(self) -> Column | None:

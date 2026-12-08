@@ -23,8 +23,8 @@ def define_parser(parser: argparse.ArgumentParser) -> None:
         action="append",
         metavar="METRIC",
         help="Metric to compute, as metric, metric:gold-file or "
-        "metric:gold-file:predicted-file. Repeatable. Default: all metrics that apply. "
-        "See musibench metrics.",
+        "metric:gold-file:predicted-file. Repeatable. Default: all metrics that apply, "
+        "except those computed only on request (tedn). See musibench metrics.",
     )
     parser.add_argument(
         "--recompute",

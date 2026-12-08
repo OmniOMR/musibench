@@ -1,6 +1,6 @@
 # Musibench
 
-Benchmarking rig for testing OMR models against [Musicorpus](https://github.com/OmniOMR/musicorpus)-compatible datasets. It evaluates with the metrics the OMR community actually publishes: [OMR-NED](docs/metrics/omr-ned.md) via `musicdiff`, the [CollabScore edit rates](docs/metrics/collabscore.md) for notes, context and lyrics, [Symbol Error Rate](docs/metrics/ser.md) for LMX and \*\*kern and [TEDn](docs/metrics/tedn.md). Each one is built on its authors' reference implementation and documented down to which operations it counts and how it is aggregated, so the numbers it reports are the numbers the original code reports. Comes with a built-in connector for models deployed to [Musibot](https://github.com/OmniOMR/musibot).
+Benchmarking rig for testing OMR models against [Musicorpus](https://github.com/OmniOMR/musicorpus)-compatible datasets. It evaluates with the metrics the OMR community actually publishes: [OMR-NED](docs/metrics/omr-ned.md) via `musicdiff`, the [CollabScore edit rates](docs/metrics/collabscore.md) for notes, context and lyrics, [Symbol Error Rate](docs/metrics/ser.md) for LMX and \*\*kern and, on request, [TEDn](docs/metrics/tedn.md). Each one is built on its authors' reference implementation and documented down to which operations it counts and how it is aggregated, so the numbers it reports are the numbers the original code reports. Comes with a built-in connector for models deployed to [Musibot](https://github.com/OmniOMR/musibot).
 
 
 ## Documentation
@@ -28,7 +28,7 @@ Metrics:
 - [OMR-NED](docs/metrics/omr-ned.md) — normalized edit distance of the whole score, via [`musicdiff`](https://github.com/gregchapman-dev/musicdiff) ([Sheet Music Benchmark](https://arxiv.org/pdf/2506.10488))
 - [CollabScore edit rates](docs/metrics/collabscore.md) — share of notes, context objects and lyrics to correct ([CollabScore](https://github.com/collabscore/dataset))
 - [Symbol Error Rate](docs/metrics/ser.md) — for LMX ([OLiMPiC](https://github.com/ufal/olimpic-icdar24), [Zeus](https://github.com/OmniOMR/zeus)) and \*\*kern ([Sheet Music Transformer](https://github.com/antoniorv6/SMT))
-- [TEDn](docs/metrics/tedn.md) — tree edit distance on MusicXML ([OLiMPiC](https://github.com/ufal/olimpic-icdar24))
+- [TEDn](docs/metrics/tedn.md) — tree edit distance on MusicXML ([OLiMPiC](https://github.com/ufal/olimpic-icdar24)), computed only on request
 - *Shelved:* [MTN metrics](docs/metrics/mtn.md) — symbol, structure and note-level metrics on the Music Tree Notation ([COMREF](https://github.com/CVC-DAG/comref-converter)) — not in v1, see the page for why
 
 Technical documentation:

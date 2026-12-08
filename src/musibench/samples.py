@@ -7,10 +7,12 @@ that a sample left out of `pages/` is a failure rather than a sample that does
 not exist.
 """
 
+import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
+from typing import Any, Literal
 
 from musicorpus import Dataset
 
@@ -68,6 +70,56 @@ class GoldSample:
     """The gold sample folder, `musicorpus.Sample.path`."""
 
 
+MetadataField = str | None | Literal[False]
+"""A field of `metadata.json`: a value, `None` if unknown, `False` if not applicable."""
+
+METADATA_FILE = "metadata.json"
+
+
+@dataclass(frozen=True)
+class Score:
+    """The score a page belongs to: the pair of fields of its `metadata.json` that name the work.
+
+    Musicorpus has no scores, so pages are grouped by these two fields (see
+    *SampleGroup* in docs/domain-model.md). A page without `metadata.json`, or
+    without the fields, has `None` for them.
+    """
+
+    title_description: MetadataField = None
+    author: MetadataField = None
+
+    def to_json(self) -> dict[str, MetadataField]:
+        return {"title_description": self.title_description, "author": self.author}
+
+    @staticmethod
+    def from_json(data: dict[str, Any]) -> "Score":
+        return Score(
+            metadata_field(data.get("title_description")), metadata_field(data.get("author"))
+        )
+
+
+def read_score(page_folder: Path) -> Score:
+    """The score of a gold page, from its `metadata.json`.
+
+    A file that is missing, is not JSON or is not an object counts as no
+    metadata: the page then falls into the score of unknown title and author.
+    """
+    try:
+        data = json.loads((page_folder / METADATA_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return Score()
+    if not isinstance(data, dict):
+        return Score()
+    return Score.from_json(data)
+
+
+def metadata_field(value: object) -> MetadataField:
+    """`None`, `False` and strings as they are, anything else as a string."""
+    if value is None or value is False or isinstance(value, str):
+        return value
+    return str(value)
+
+
 @dataclass(frozen=True)
 class SampleSelection:
     """The samples of a prediction, and what was left out of them and why."""
@@ -84,6 +136,9 @@ class SampleSelection:
 
     without_inputs: list[SampleId]
     """Samples at the level that lack one of the input files, sorted."""
+
+    scores: dict[str, Score] = field(default_factory=dict)
+    """The score of each page in `pages`, from its `metadata.json`."""
 
 
 class SelectionError(Exception):
@@ -138,6 +193,7 @@ def select_samples(
         )
 
     pages: list[str] = []
+    scores: dict[str, Score] = {}
     missing_pages: list[str] = []
     samples: list[GoldSample] = []
     without_inputs: list[SampleId] = []
@@ -148,6 +204,7 @@ def select_samples(
             missing_pages.append(page_name)
             continue
         pages.append(page_name)
+        scores[page_name] = read_score(page.path)
 
         if level is SubdivisionLevel.PAGE:
             candidates = [(SampleId(page_name, None), page.path)]
@@ -171,4 +228,5 @@ def select_samples(
         pages=pages,
         missing_pages=missing_pages,
         without_inputs=without_inputs,
+        scores=scores,
     )

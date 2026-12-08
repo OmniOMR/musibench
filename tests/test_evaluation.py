@@ -29,6 +29,7 @@ GOLD = DATA / "datasets" / FIXTURE_DATASET
 OMR_NED = "omr-ned__transcription.musicxml__transcription.musicxml"
 HEADER = "header-normalization__transcription.musicxml"
 COLLABSCORE = "collabscore-edit-rate__transcription.musicxml__transcription.musicxml"
+TEDN = "tedn__transcription.musicxml__transcription.musicxml"
 
 WITHOUT_TOOLS = {**os.environ, "MUSESCORE": "none", "CHROMIUM": "none"}
 """The report is built without rendering scores or printing the PDF, which take seconds."""
@@ -48,7 +49,6 @@ def test_default_bindings() -> None:
         MetricBinding("omr-ned", "transcription.musicxml", "transcription.musicxml"),
         MetricBinding("collabscore-edit-rate", "transcription.musicxml", "transcription.musicxml"),
         MetricBinding("ser-lmx", "transcription.musicxml", "transcription.lmx"),
-        MetricBinding("tedn", "transcription.musicxml", "transcription.musicxml"),
         MetricBinding("header-normalization", "transcription.musicxml", "transcription.musicxml"),
         MetricBinding("failures", None, "transcription.musicxml"),
         MetricBinding("failures", None, "transcription.lmx"),
@@ -58,7 +58,6 @@ def test_default_bindings() -> None:
         OMR_NED,
         COLLABSCORE,
         "ser-lmx__transcription.musicxml__transcription.lmx",
-        "tedn__transcription.musicxml__transcription.musicxml",
         HEADER,
         "failures__transcription.musicxml",
         "failures__transcription.lmx",
@@ -240,6 +239,17 @@ def test_an_evaluation(workspace: Workspace, prediction: PredictionFolder) -> No
         "page-a",
         "page-b",
     ]
+    # page-a names its score in metadata.json, page-b has none
+    scores = aggregates(prediction, OMR_NED)["scores"]
+    assert [
+        (score["title_description"], score["author"], score["pages"], score["samples"])
+        for score in scores
+    ] == [
+        ("Sonata I [G-Dur op. 40 Nr. 1]", "Muzio Clementi", ["page-a"], 2),
+        (None, None, ["page-b"], 2),
+    ]
+    assert scores[0]["values"] == aggregates(prediction, OMR_NED)["pages"][0]["values"]
+    assert not (prediction.metrics_path / TEDN).exists()  # only on request
 
     binding = record(prediction, OMR_NED)
     assert binding["complete"] is True
@@ -253,7 +263,7 @@ def test_an_evaluation(workspace: Workspace, prediction: PredictionFolder) -> No
         ("failed", "missing file"),
         ("ok", None),
     ]
-    assert list(failures[1]["error"]) == ["omr-ned", "collabscore-edit-rate", "tedn"]
+    assert list(failures[1]["error"]) == ["omr-ned", "collabscore-edit-rate"]
     assert failures[2]["error"] == {"execution": "exit code 1"}
     assert aggregates(prediction, "failures__transcription.musicxml")["split"]["values"] == {
         "failed": 2.0,
@@ -272,9 +282,6 @@ def test_the_summary(workspace: Workspace, prediction: PredictionFolder) -> None
     start = result.stdout.index("Evaluated ")
     summary = result.stdout[start:].split("\n\nWarnings:")[0].splitlines()
     cs = aggregates(prediction, COLLABSCORE)["split"]["values"]
-    tedn = aggregates(prediction, "tedn__transcription.musicxml__transcription.musicxml")["split"][
-        "values"
-    ]["TEDn"]
     assert summary == [
         "Evaluated my-model-2026-11-30 on Musibench.Fixture (test split, Staves level, 4 samples)",
         "",
@@ -283,8 +290,6 @@ def test_the_summary(workspace: Workspace, prediction: PredictionFolder) -> None
         "collabscore-edit-rate  gold transcription.musicxml  vs. predicted transcription.musicxml",
         f"                       CS-notes {100 * cs['CS-notes']:.2f} %   "
         f"CS-context {100 * cs['CS-context']:.2f} %   CS-lyrics —   (1 of 4 samples skipped)",
-        "tedn                   gold transcription.musicxml  vs. predicted transcription.musicxml",
-        f"                       TEDn {100 * tedn:.2f} %   (1 of 4 samples skipped)",
         "header-normalization   transcription.musicxml 0 of 4 samples",
         "failures               transcription.musicxml 2 (50.00 %)",
         "time                   total 6.0 s   3.0 s per sample   (2 of 4 samples timed)",
@@ -328,6 +333,41 @@ def test_evaluating_again_computes_only_what_changed(
         "failed",
         "ok",
     ]
+
+
+def test_tedn_is_computed_when_asked_for(
+    workspace: Workspace, prediction: PredictionFolder
+) -> None:
+    assert run(workspace, prediction).returncode == 0
+    result = run(workspace, prediction, "--metric", "tedn")
+
+    assert result.returncode == 0, result.stderr
+    assert record(prediction, TEDN)["complete"] is True
+    # what the first evaluation computed stays
+    assert record(prediction, OMR_NED)["complete"] is True
+
+
+def test_new_metadata_rewrites_the_aggregates(
+    workspace: Workspace, prediction: PredictionFolder
+) -> None:
+    datasets = workspace.root / "datasets"
+    datasets.unlink()
+    shutil.copytree(DATA / "datasets", datasets)
+    assert run(workspace, prediction).returncode == 0
+    assert len(aggregates(prediction, OMR_NED)["scores"]) == 2
+
+    shutil.copy(
+        datasets / FIXTURE_DATASET / "page-a" / "metadata.json",
+        datasets / FIXTURE_DATASET / "page-b" / "metadata.json",
+    )
+    again = run(workspace, prediction)
+
+    assert again.returncode == 0, again.stderr
+    assert "complete, writing the aggregates" in again.stdout
+    for binding in (OMR_NED, "failures__transcription.musicxml", "time"):
+        [score] = aggregates(prediction, binding)["scores"]
+        assert score["pages"] == ["page-a", "page-b"]
+        assert score["values"] == aggregates(prediction, binding)["split"]["values"]
 
 
 def test_a_stale_metric_version_is_computed_from_scratch(

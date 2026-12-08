@@ -1,4 +1,4 @@
-"""Merging the per-sample results per page and for the split: `aggregates.json`.
+"""Merging the per-sample results per page, per score and for the split: `aggregates.json`.
 
 Values of a group are micro-averaged: `finalize(merge(states))` over its `ok`
 and `failed` samples. Distribution statistics are over the per-sample values
@@ -6,22 +6,40 @@ that are not `None`. See docs/prediction-folder-structure.md#aggregatesjson.
 """
 
 import math
+from collections.abc import Mapping
 from typing import Any
 
 from ..metrics.base import MetricDeclaration
+from ..samples import Score
 from .store import SampleResult
 
 PERCENTILES = {"min": 0, "p10": 10, "median": 50, "p90": 90, "max": 100}
 
 
-def aggregate(metric: MetricDeclaration, results: list[SampleResult]) -> dict[str, Any]:
-    """`aggregates.json` of one binding, from its results in sample order."""
+def aggregate(
+    metric: MetricDeclaration, results: list[SampleResult], scores: Mapping[str, Score]
+) -> dict[str, Any]:
+    """`aggregates.json` of one binding, from its results in sample order.
+
+    `scores` gives the score of each page; a page it lacks has an unknown score.
+    """
     pages: dict[str, list[SampleResult]] = {}
     for result in results:
         pages.setdefault(result.sample.page, []).append(result)
+    by_score: dict[Score, list[str]] = {}
+    for page in pages:
+        by_score.setdefault(scores.get(page, Score()), []).append(page)
     return {
         "split": group(metric, results),
         "pages": [{"page": page, **group(metric, members)} for page, members in pages.items()],
+        "scores": [
+            {
+                **score.to_json(),
+                "pages": members,
+                **group(metric, [result for page in members for result in pages[page]]),
+            }
+            for score, members in by_score.items()
+        ],
     }
 
 

@@ -16,6 +16,7 @@ from pathlib import Path
 from ..metrics.base import MetricDeclaration
 from ..prediction.folder import PredictionFolder
 from ..samples import GoldSample, SampleId, SampleSelection
+from .aggregate import aggregate
 from .bindings import MetricBinding
 from .store import BindingStore, SampleResult
 
@@ -121,8 +122,22 @@ def plan_binding(
         or record is None
         or not record.complete
         or set(existing) != selected
+        or aggregates_changed(store, metric, list(plan.results.values()), selection)
     )
     return plan
+
+
+def aggregates_changed(
+    store: BindingStore,
+    metric: MetricDeclaration,
+    results: list[SampleResult],
+    selection: SampleSelection,
+) -> bool:
+    """Whether `aggregates.json` differs from what the results give now, e.g. new metadata.
+
+    `results` are in sample order.
+    """
+    return store.read_aggregates() != aggregate(metric, results, selection.scores)
 
 
 def sha256(path: Path) -> str | None:

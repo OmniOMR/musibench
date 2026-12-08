@@ -18,7 +18,7 @@ import functools
 import multiprocessing
 import signal
 import traceback
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from importlib import metadata
@@ -37,7 +37,7 @@ from ..metrics.registry import find
 from ..metrics.time import Time
 from ..prediction.folder import InvalidExecution, PredictionFolder
 from ..prediction.manifest import format_timestamp
-from ..samples import SampleId, SampleSelection
+from ..samples import SampleId, SampleSelection, Score
 from ..version import package_version
 from .aggregate import aggregate
 from .bindings import MetricBinding
@@ -304,7 +304,14 @@ def record_outcome(plan: BindingPlan, task: Task, outcome: Outcome) -> None:
 def finish(plan: BindingPlan, selection: SampleSelection) -> None:
     """Rewrites `samples.jsonl` in order, writes `aggregates.json`, marks the binding complete."""
     results = [plan.results[sample.id] for sample in selection.samples]
-    write_binding(plan.store, plan.binding, plan.metric, results, plan.normalization_version)
+    write_binding(
+        plan.store,
+        plan.binding,
+        plan.metric,
+        results,
+        selection.scores,
+        plan.normalization_version,
+    )
 
 
 # === the pseudo-metrics ===
@@ -361,7 +368,7 @@ def compute_failures(
             )
         )
     store = BindingStore(folder.metrics_path / binding.folder_name, selection.level)
-    return write_if_changed(store, binding, metric, results)
+    return write_if_changed(store, binding, metric, results, selection.scores)
 
 
 def compute_time(
@@ -392,7 +399,7 @@ def compute_time(
             )
         )
     store = BindingStore(folder.metrics_path / binding.folder_name, selection.level)
-    return write_if_changed(store, binding, metric, results)
+    return write_if_changed(store, binding, metric, results, selection.scores)
 
 
 def read_execution_error(folder: PredictionFolder, sample: SampleId) -> str | None:
@@ -408,18 +415,20 @@ def write_if_changed(
     binding: MetricBinding,
     metric: MetricDeclaration,
     results: list[SampleResult],
+    scores: Mapping[str, Score],
 ) -> bool:
-    """Writes the binding unless the same results are already there, complete."""
+    """Writes the binding unless the same results and aggregates are already there, complete."""
     record = store.read_record()
     if (
         record is not None
         and record.complete
         and record.metric_version == metric.VERSION
         and list(store.read_samples().values()) == results
+        and store.read_aggregates() == aggregate(metric, results, scores)
     ):
         return False
     store.clear()
-    write_binding(store, binding, metric, results)
+    write_binding(store, binding, metric, results, scores)
     return True
 
 
@@ -431,11 +440,12 @@ def write_binding(
     binding: MetricBinding,
     metric: MetricDeclaration,
     results: list[SampleResult],
+    scores: Mapping[str, Score],
     normalization: str | None = None,
 ) -> None:
     """The last step of a binding: `samples.jsonl`, `aggregates.json`, complete `binding.json`."""
     store.write_samples(results)
-    store.write_aggregates(aggregate(metric, results))
+    store.write_aggregates(aggregate(metric, results, scores))
     store.write_record(binding_record(binding, metric, complete=True, normalization=normalization))
 
 

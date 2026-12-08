@@ -20,6 +20,10 @@ The dataset is tiny but holds every case the code must handle
 
 `splits.mini.json` is an alternative splits file whose test split is `page-a`
 alone.
+
+page-a and page-c have a `metadata.json` naming the same score, page-d one
+whose title and author do not apply (`false`), and page-b none, so its score
+is unknown.
 """
 
 import json
@@ -98,6 +102,20 @@ SAMPLES = [
 ]
 
 
+SONATA = {"title_description": "Sonata I [G-Dur op. 40 Nr. 1]", "author": "Muzio Clementi"}
+
+# page name -> the fields of its metadata.json
+METADATA: dict[str, dict[str, object]] = {
+    "page-a": {"file_name": "Musibench.Fixture/page-a/image.jpg", **SONATA},
+    "page-c": {"file_name": "Musibench.Fixture/page-c/image.jpg", **SONATA},
+    "page-d": {
+        "file_name": "Musibench.Fixture/page-d/image.jpg",
+        "title_description": False,
+        "author": False,
+    },
+}
+
+
 def main() -> None:
     if DATASET.exists():
         shutil.rmtree(DATASET)
@@ -120,6 +138,9 @@ def main() -> None:
                 header, pitch = HEADER, f"<step>{'CDEFGAB'[index % 7]}</step><octave>4</octave>"
             musicxml = MUSICXML.replace("{header}", header).replace("{pitch}", pitch)
             (folder / "transcription.musicxml").write_text(musicxml, encoding="utf-8")
+
+    for page, metadata in METADATA.items():
+        write_json(DATASET / page / "metadata.json", metadata)
 
     print(f"Written {DATASET}")
 

@@ -131,6 +131,7 @@ def test_a_report(workspace: Workspace, prediction: PredictionFolder) -> None:
         "metrics",
         "summary",
         "distributions",
+        "scores",
         "pages",
         "samples",
         "samples-to-look-at",
@@ -148,6 +149,9 @@ def test_a_report(workspace: Workspace, prediction: PredictionFolder) -> None:
     # nothing a model writes can break the page
     assert "the model said &lt;b&gt;no&lt;/b&gt;" in html
     assert "<b>no</b>" not in html
+    # page-a names its score, page-b has no metadata.json
+    assert "Sonata I [G-Dur op. 40 Nr. 1]<br>Muzio Clementi" in html
+    assert "<em>unknown title</em><br><em>unknown author</em>" in html
 
 
 @pytest.mark.usefixtures("without_tools")
@@ -188,6 +192,20 @@ def test_a_page_level_report(workspace: Workspace) -> None:
     parsed = parse(html)
     assert "samples" not in parsed.ids
     assert "pages" in parsed.ids
+    assert "scores" in parsed.ids
+
+
+@pytest.mark.usefixtures("without_tools")
+def test_a_single_score_has_no_section(workspace: Workspace) -> None:
+    folder = PredictionFolder(
+        write_prediction(workspace, manifest_data(split__splits_file="splits.mini.json"))
+    )
+    (folder.pages_path / "page-a").mkdir(parents=True)
+    shutil.copy(GOLD / "page-a" / "transcription.musicxml", folder.pages_path / "page-a")
+
+    _, html = build(folder, workspace)
+
+    assert "scores" not in parse(html).ids
 
 
 def test_a_report_before_any_evaluation(workspace: Workspace, prediction: PredictionFolder) -> None:

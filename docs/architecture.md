@@ -17,7 +17,7 @@ No stage passes objects in memory to the next one. This is what lets a predictio
 
 **Gold decides which samples there are.** The samples of a prediction are always computed from the gold dataset, the split, the level and the input files (see *Sample* in the [Domain model](domain-model.md)), never from the contents of `pages/`. One function does this, and every stage calls it.
 
-**Metrics are pure; the framework does the I/O.** A metric gets two file paths and returns a state, a JSON-serializable dict. It does not know about prediction folders, hashes, failures being counted, parallelism or where its results are stored. Everything that is the same for all metrics (choosing bindings, deciding what to recompute, handling missing and unparseable files, merging per page and per split, writing `metrics/`) is written once, in the evaluation module.
+**Metrics are pure; the framework does the I/O.** A metric gets two file paths and returns a state, a JSON-serializable dict. It does not know about prediction folders, hashes, failures being counted, parallelism or where its results are stored. Everything that is the same for all metrics (choosing bindings, deciding what to recompute, handling missing and unparseable files, merging per page, per score and per split, writing `metrics/`) is written once, in the evaluation module.
 
 **Heavy imports are deferred.** music21, musicdiff, lmx, zss and httpx are imported inside the functions that use them, never at module level of the CLI or of the metric registry. `musibench --help` and `musibench metrics` must answer immediately. `tests/test_cli.py` already guards the CLI.
 
@@ -65,7 +65,7 @@ src/musibench/
     plan.py                  what is up to date and what to compute
     evaluate.py              the steps of musibench evaluate, from the check to metrics/
     run.py                   computing the samples, in a process pool, writing as they finish
-    aggregate.py             merging per page and per split, distribution statistics
+    aggregate.py             merging per page, per score and per split, distribution statistics
     console.py               the summary printed by musibench evaluate
   report/
     data.py                  ReportData: everything the report shows, loaded from the prediction folder
@@ -241,10 +241,10 @@ Where a reference implementation cannot be installed in Musibench's environment 
 `musibench evaluate` goes through these steps:
 
 1. **Check** the prediction folder (as `musibench check`), and select the samples.
-2. **Choose the bindings** (`bindings.py`): from `--metric`, or by default every metric whose accepted predicted files include an output file of the manifest, with the same file name on the gold side, or the first gold file it accepts that the dataset has. *failures* gets one binding per output file, *header-normalization* one per MusicXML output file with MusicXML gold, *time* one for the prediction.
+2. **Choose the bindings** (`bindings.py`): from `--metric`, or by default every metric computed by default (all but TEDn, see the registry) whose accepted predicted files include an output file of the manifest, with the same file name on the gold side, or the first gold file it accepts that the dataset has. *failures* gets one binding per output file, *header-normalization* one per MusicXML output file with MusicXML gold, *time* one for the prediction.
 3. **Plan** (`plan.py`): for each binding, read its folder in `metrics/` if there is one. The binding is recomputed from scratch if its `metric_version` differs from the installed metric, or with `--recompute`. A binding comparing MusicXML with MusicXML is also recomputed from scratch if its `header_normalization_version` differs. Otherwise, hash the gold and the predicted file of every sample (SHA-256), and compute only the samples that are not in `samples.jsonl` or whose hashes changed.
 4. **Compute** (`run.py`): *header-normalization* first (`header.py`), planned like any other binding and computed in the pool. It writes the normalized predicted files, and the MusicXML bindings then read those where they exist. Then the comparison bindings, as a flat list of *(binding, sample)* tasks in a `multiprocessing.Pool` with `--jobs` workers (a pool that can be terminated, so that Ctrl+C does not wait for the samples in progress; with `--jobs 1`, in the main process). A task returns one line of `samples.jsonl` and the diagnostics. The main process writes them as they finish. Then *failures*, which reads `execution.json`, the presence of the files and the parse errors just recorded by the other bindings, and *time*, which reads `execution.json`. Both are fast and run in the main process.
-5. **Aggregate** (`aggregate.py`): merge the states per page and for the split, compute the values and the distribution statistics, and write `aggregates.json`.
+5. **Aggregate** (`aggregate.py`): merge the states per page, per score (by the `metadata.json` of the gold pages, read when the samples are selected) and for the split, compute the values and the distribution statistics, and write `aggregates.json`. A binding whose samples are all up to date still gets a new `aggregates.json` when the one on disk differs, e.g. because the metadata of the dataset changed.
 6. **Print** the summary (`console.py`) and **build the report**.
 
 **Writing as it goes.** While a binding is being computed, its `binding.json` says `"complete": false`, and each finished sample is appended to its `samples.jsonl` in the order the samples finish, so an interrupted evaluation keeps what it computed. When all samples of the binding are done, `samples.jsonl` is rewritten in sample order, `aggregates.json` is written, and `binding.json` gets `"complete": true`. Each file is written to a temporary name and renamed, so a reader never sees half a file. A report shows only complete bindings, and warns about the others.

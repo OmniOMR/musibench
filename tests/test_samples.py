@@ -1,14 +1,16 @@
 """Tests for selecting the samples of a prediction from gold."""
 
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 import pytest
 from musicorpus import Dataset
 
 from musibench.samples import (
     SampleId,
+    Score,
     SelectionError,
     SubdivisionLevel,
+    read_score,
     select_samples,
     splits_variant,
 )
@@ -30,6 +32,11 @@ def test_page_level_selects_pages_of_the_split_with_the_input(dataset: Dataset) 
     assert selection.pages == ["page-a", "page-b", "page-d"]
     assert selection.missing_pages == ["page-gone"]
     assert selection.without_inputs == []
+    assert selection.scores == {
+        "page-a": Score("Sonata I [G-Dur op. 40 Nr. 1]", "Muzio Clementi"),
+        "page-b": Score(None, None),
+        "page-d": Score(False, False),
+    }
 
 
 def test_staff_level_selects_the_staves_with_the_input(dataset: Dataset) -> None:
@@ -116,3 +123,21 @@ def test_relative_paths() -> None:
         SampleId("p", "3").relative_path(SubdivisionLevel.PAGE)
     with pytest.raises(ValueError):
         SampleId("p", None).relative_path(SubdivisionLevel.SYSTEMS)
+
+
+@pytest.mark.parametrize(
+    ("content", "expected"),
+    [
+        (None, Score(None, None)),
+        ("not json", Score(None, None)),
+        ("[1, 2]", Score(None, None)),
+        ('{"author": "Clementi"}', Score(None, "Clementi")),
+        ('{"title_description": false, "author": null}', Score(False, None)),
+        ('{"title_description": 40, "author": "Clementi"}', Score("40", "Clementi")),
+    ],
+)
+def test_the_score_of_a_page(tmp_path: Path, content: str | None, expected: Score) -> None:
+    if content is not None:
+        (tmp_path / "metadata.json").write_text(content, encoding="utf-8")
+
+    assert read_score(tmp_path) == expected

@@ -31,7 +31,7 @@ def size(state: State) -> float
 - **`finalize`** turns a state into the named values. A ratio value is `None` when its normalizer is 0 (see [Samples without gold](#samples-without-gold)).
 - **`size`** returns the normalizer of the first value (gold tokens; for OMR-NED the notation size of the gold and the predicted score together; gold tree nodes). Reports show it per sample and use it to break ties, so the reader sees how much a sample weighs in micro-averaging.
 
-A per-sample value is `finalize` of that sample's state. A value for a group of samples (a page, the whole split) is `finalize(merge(...))` of the group's states — **micro-averaging**. Distribution statistics (median, percentiles, min/max) are computed over per-sample values. Reports must make clear which number is which: the headline number is micro-averaged, the distribution is per sample.
+A per-sample value is `finalize` of that sample's state. A value for a group of samples (a page, a score, the whole split) is `finalize(merge(...))` of the group's states — **micro-averaging**. Distribution statistics (median, percentiles, min/max) are computed over per-sample values. Reports must make clear which number is which: the headline number is micro-averaged, the distribution is per sample.
 
 The supported metrics and their states (details on each metric's page, see [Supported metrics](#supported-metrics)):
 

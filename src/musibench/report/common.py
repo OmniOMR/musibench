@@ -9,7 +9,7 @@ from typing import Any
 
 from ..metrics.base import ValueSpec
 from ..prediction.cli_runner import format_seconds
-from ..samples import SampleId, SubdivisionLevel
+from ..samples import SampleId, Score, SubdivisionLevel
 from .data import Column, ReportData
 from .html import Html, el
 
@@ -88,6 +88,25 @@ def page_rows(data: ReportData) -> list[str]:
     return sorted(pages, key=key)
 
 
+def score_rows(data: ReportData) -> list[Score]:
+    """All scores with samples, worst first by the primary value."""
+    scores = list(data.scores)
+    primary = data.primary
+    if primary is None:
+        return scores
+    aggregated = primary.binding.scores
+
+    def key(score: Score) -> tuple[Any, ...]:
+        entry = aggregated.get(score)
+        value = None if entry is None else entry["values"].get(primary.spec.name)
+        size = None
+        if entry is not None and entry["state"] is not None and primary.binding.metric:
+            size = primary.binding.metric.size(entry["state"])
+        return worst_first_key(value, size, score_name(score), primary.spec.better)
+
+    return sorted(scores, key=key)
+
+
 def limit_rows[T](rows: Sequence[T], noun: str) -> list[tuple[T, None] | tuple[None, str]]:
     """The rows to show, with a `… 412 pages left out …` row where some are left out."""
     if len(rows) <= ROW_LIMIT:
@@ -123,7 +142,16 @@ def sample_cell(column: Column, sample: SampleId) -> tuple[str, str]:
 
 def page_cell(column: Column, page: str) -> tuple[str, str]:
     """A page shows `FAIL` only if all of its samples failed."""
-    entry = column.binding.pages.get(page)
+    return group_cell(column, column.binding.pages.get(page))
+
+
+def score_cell(column: Column, score: Score) -> tuple[str, str]:
+    """A score shows `FAIL` only if all of its samples failed."""
+    return group_cell(column, column.binding.scores.get(score))
+
+
+def group_cell(column: Column, entry: dict[str, Any] | None) -> tuple[str, str]:
+    """The cell of a group of samples in `aggregates.json`: `—`, `FAIL` or its value."""
     if entry is None or entry["samples"] == entry["skipped"]:
         return NO_VALUE, "none"
     if entry["failed"] and entry["failed"] == entry["samples"] - entry["skipped"]:
@@ -154,6 +182,27 @@ def column_headers(data: ReportData) -> list[Html]:
 def short_page(page: str) -> str:
     """`1d507bc2-87e…1f616d09edf6` for names longer than 25 characters."""
     return page if len(page) <= 25 else f"{page[:12]}…{page[-12:]}"
+
+
+def score_title(score: Score) -> str:
+    """The title, `unknown title` for `null`, `no title` for `false`."""
+    return metadata_text(score.title_description, "title")
+
+
+def score_author(score: Score) -> str:
+    return metadata_text(score.author, "author")
+
+
+def score_name(score: Score) -> str:
+    return f"{score_title(score)} / {score_author(score)}"
+
+
+def metadata_text(value: str | None | bool, noun: str) -> str:
+    if value is None:
+        return f"unknown {noun}"
+    if value is False:
+        return f"no {noun}"
+    return str(value)
 
 
 def page_anchor(page: str) -> str:

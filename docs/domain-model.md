@@ -97,7 +97,9 @@ These are recorded in the `prediction.json` manifest in the prediction folder. T
 
 **Evaluation** is the analysis of one *Prediction*: the *MetricBindings* computed on it, their *MetricValues*, and the *Reports* compiled from them. It lives inside the prediction folder (`metrics/` and `reports/`) and is built up incrementally — each run of `musibench evaluate` adds or recomputes some *MetricBindings* and does not touch the others. Results are recorded together with the metric implementation version, so stale results can be detected. (There is deliberately no "evaluation setup" entity: a request to evaluate is a command, nothing persists it as a whole.)
 
-**SampleGroup** is a set of *Samples* whose metric results are aggregated together. Musibench defines these groups: each single sample, each page (all samples of one page — useful for staff-level models), and the whole split. Aggregation over a group is micro-averaging: the per-sample metric states are merged and only then turned into values.
+**SampleGroup** is a set of *Samples* whose metric results are aggregated together. Musibench defines these groups: each single sample, each page (all samples of one page — useful for staff-level models), each score (all pages of one musical work, see below), and the whole split. Aggregation over a group is micro-averaging: the per-sample metric states are merged and only then turned into values.
+
+Musicorpus has no notion of a score, so a score is approximated from the page's `metadata.json`: pages with the same pair of `title_description` and `author` belong to the same score. `null` (unknown) and `false` (not applicable) are values like any other, and a page without `metadata.json` has `null` for both, so all pages without these fields fall into one group.
 
 **MetricValue** is the result of one *MetricBinding* on one *SampleGroup*, owned by that *MetricBinding*: the metric's state plus the named values derived from it. Per-sample values may also carry diagnostics (e.g. the edit script) used by *Reports*.
 

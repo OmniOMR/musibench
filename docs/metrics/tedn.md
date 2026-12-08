@@ -5,6 +5,7 @@
 | | |
 | --- | --- |
 | Metric name | `tedn` |
+| Computed | only on request, with `--metric tedn` (see [Limitations](#limitations)) |
 | Values | `TEDn` (lower is better, 0 % and more) |
 | Kind | comparison |
 | Gold files | `transcription.musicxml` |
@@ -72,6 +73,7 @@ This is exactly what OLiMPiC's `zeus/tedn_metric.py` does over a dataset.
 
   Staves take hundredths of a second. With `--jobs`, several large samples run at once, and their memory adds up.
 - **At most 2500 elements in the gold part.** A larger gold is skipped (`gold not usable`, with its size in the error), so that one sample cannot exhaust the machine's memory. The limit is part of the metric's definition, the same on every machine, unlike a time limit. It keeps every staff, grandstaff and system of the test splits of OLiMPiC (largest 2314) and OmniOMR (1526), and all but 2 of the 2157 Dolores test systems; it leaves out most pages, where TEDn is not practical anyway. A prediction much larger than its gold makes the comparison slower too, but its size is bounded by the length a model writes.
+- **Not computed by default.** Because of its time and memory, and because it skips the samples whose gold is too large, TEDn is computed only when asked for with `--metric tedn` (see [Evaluating a prediction](../evaluating-a-prediction.md#metrics-computed-only-on-request)).
 - **One part only.** The reference implementation requires a score with exactly one part (a grandstaff is one part with two staves). Scores with more parts are refused, and Musibench reports them as skipped.
 
 

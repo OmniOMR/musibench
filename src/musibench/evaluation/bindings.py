@@ -2,7 +2,8 @@
 
 A binding is *(metric, gold file, predicted file)* (see *MetricBinding* in
 docs/domain-model.md). Which ones an evaluation computes comes from `--metric`
-or, by default, from the output files of the prediction
+or, by default, from the output files of the prediction and the metrics
+computed by default
 (docs/architecture.md#evaluation, docs/evaluating-a-prediction.md#choose-the-metrics-yourself).
 The pseudo-metrics are always added: *header-normalization* for a MusicXML
 output with MusicXML gold, *failures* once per output file, *time* once for the
@@ -67,14 +68,15 @@ def choose_bindings(
     """The bindings to compute, comparison ones first in order, then the pseudo-metrics.
 
     `requested` holds the `--metric` options (`metric`, `metric:gold` or
-    `metric:gold:predicted`), or `None` for every metric that applies.
+    `metric:gold:predicted`), or `None` for every metric computed by default
+    that applies.
     `gold_files` are the file names some selected gold sample has, used to
     pick a gold file when none is given. Raises `BindingError`.
     """
     bindings: list[MetricBinding] = []
     if requested is None:
         for entry in REGISTRY:
-            if not entry.always_computed:
+            if entry.by_default and not entry.always_computed:
                 bindings.extend(bind(entry.load(), None, None, output_files, gold_files))
     else:
         for option in requested:

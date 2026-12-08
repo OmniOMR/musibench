@@ -110,6 +110,7 @@ def page(
         metrics.render(data),
         summary.render(data) if data.columns else Html(""),
         distributions.render(data),
+        tables.render_scores(data) if data.columns else Html(""),
         tables.render_pages(data) if data.columns else Html(""),
         tables.render_samples(data) if data.columns else Html(""),
         cards.render(data, prepared, renderings),

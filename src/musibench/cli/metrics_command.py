@@ -1,7 +1,8 @@
 """`musibench metrics`: the metrics that can be chosen with `--metric`.
 
 The pseudo-metrics (*header-normalization*, *failures*, *time*) are always computed, so they are not
-listed (see docs/evaluating-a-prediction.md#choose-the-metrics-yourself).
+listed (see docs/evaluating-a-prediction.md#choose-the-metrics-yourself). `DEFAULT` says
+whether a metric is computed without `--metric`.
 """
 
 import argparse
@@ -25,15 +26,19 @@ def execute(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
         (
             metric.NAME,
             metric.KIND,
+            "yes" if entry.by_default else "no",
             abbreviate(metric.GOLD_FILES),
             abbreviate(metric.PREDICTED_FILES),
         )
-        for metric in (entry.load() for entry in REGISTRY if not entry.always_computed)
+        for entry, metric in (
+            (entry, entry.load()) for entry in REGISTRY if not entry.always_computed
+        )
     ]
     if not rows:
         print("No metrics are available yet.")
         return
-    print("\n".join(format_table(("METRIC", "KIND", "GOLD FILES", "PREDICTED FILES"), rows)))
+    header = ("METRIC", "KIND", "DEFAULT", "GOLD FILES", "PREDICTED FILES")
+    print("\n".join(format_table(header, rows)))
 
 
 def abbreviate(file_names: tuple[str, ...]) -> str:

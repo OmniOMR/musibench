@@ -11,16 +11,17 @@ The sections go from the most aggregated to the most detailed:
 3. [Metrics](#metrics)
 4. [Summary](#summary)
 5. [Distributions](#distributions)
-6. [Pages](#pages)
-7. [Samples](#samples) (only if the level is not `Page`)
-8. [Samples to look at](#samples-to-look-at)
-9. [Metric-specific analyses](#metric-specific-analyses)
-10. [Failures](#failures)
-11. [Time](#time)
+6. [Scores](#scores) (only if the split has more than one score)
+7. [Pages](#pages)
+8. [Samples](#samples) (only if the level is not `Page`)
+9. [Samples to look at](#samples-to-look-at)
+10. [Metric-specific analyses](#metric-specific-analyses)
+11. [Failures](#failures)
+12. [Time](#time)
 
 How the file is built (self-contained HTML, printed to PDF) is described in [File format](#file-format) at the end.
 
-The examples below all come from one report: the model `zeus-ayce-2026-08-03` on the `test` split of `UFAL.OmniOMR` (20 pages) at the `Staves` level (260 samples). The numbers match the example in [Evaluating a prediction](evaluating-a-prediction.md#evaluate). To keep the tables narrow, the examples leave out the `SER-nt` value of `ser-lmx`; a real report has a column for it.
+The examples below all come from one report: the model `zeus-ayce-2026-08-03` on the `test` split of `UFAL.OmniOMR` (20 pages) at the `Staves` level (260 samples), evaluated by default and once more with `--metric tedn`. The numbers match the example in [Evaluating a prediction](evaluating-a-prediction.md#evaluate). To keep the tables narrow, the examples leave out the `SER-nt` value of `ser-lmx`; a real report has a column for it.
 
 
 ## Conventions
@@ -29,7 +30,7 @@ These rules apply to the whole report.
 
 **Primary value** — The first value of the first *comparison* binding, in the order of the [Metrics](#metrics) table. In the example, it is `NED` (the total of OMR-NED). If the evaluation has only introspection bindings, the first value of the first binding is used. The report sorts tables and picks samples to look at by the primary value. The pseudo-metrics *failures* and *time* are never primary.
 
-**Order of bindings** — The bindings are in the order they were given with `--metric`. Without `--metric`, they follow the order of `musibench metrics`. *failures* and *time* always come last.
+**Order of bindings** — The bindings are in the order they were given with `--metric` in the evaluation that built the report. Without `--metric`, and for the bindings computed by earlier evaluations, they follow the order of `musibench metrics`. *failures* and *time* always come last.
 
 **Worst first** — Tables are sorted from the worst to the best primary value. "Worst" depends on the direction of the metric: the highest value for error rates (NED, SER), the lowest for scores (mAP). When the values are equal, the larger sample comes first (see *Size* below), and then the sample ID, so the order is stable between runs.
 
@@ -173,6 +174,27 @@ micro-averaged over the split: 14.21 (dashed line in the chart)
 - The y axis always starts at 0, so that two charts can be compared by eye. It ends at the maximum value, rounded up.
 - The micro-averaged value is drawn as a dashed horizontal line. Often it lies far from the median (here 14.21 against 10.94), because long staves weigh more and failures count fully. The chart makes this visible.
 - For a level other than `Page`, a second, smaller chart shows the same for the per-page values (20 bars here).
+
+
+## Scores
+
+All scores of the split with their values, worst first by the primary value, like [Pages](#pages) one level up. A score is the group of pages with the same `title_description` and `author` in their `metadata.json` (see *SampleGroup* in [Domain model](domain-model.md)), and its values are micro-averaged over the samples of its pages:
+
+```
+score                                 | pages | samples | failed |   NED | CS-notes | CS-context | CS-lyrics |  TEDn |   SER |
+Missa in C [Kyrie]                    |     2 |      24 |      2 | 30.44 |    20.85 |      39.12 |         — | 26.10 | 10.71 |
+ unknown author                       |       |         |        |       |          |            |           |       |       |
+Sonata I [G-Dur op. 40 Nr. 1]         |     5 |      68 |      1 | 16.02 |    10.33 |      22.40 |     41.18 | 14.87 |  7.02 |
+ Muzio Clementi                       |       |         |        |       |          |            |           |       |       |
+unknown title                         |     1 |       9 |      0 |  4.75 |     3.12 |       6.90 |         — |  4.02 |  1.66 |
+ unknown author                       |       |         |        |       |          |            |           |       |       |
+...
+```
+
+- The title is on the first line of the cell and the author on the second. `null` is shown as *unknown title* and *unknown author*, `false` as *no title* and *no author* (the metadata says that the field does not apply, e.g. to synthetic music). Pages without `metadata.json` count as `null` for both, so they all fall into the *unknown title, unknown author* row.
+- The `pages` column counts the pages of the score that have samples, the `samples` column (left out at the `Page` level) the samples aggregated. `—` and `FAIL` follow the same rules as in [Pages](#pages).
+- The section is left out when the split has a single score, e.g. when the dataset has no `metadata.json`: its only row would repeat the [Summary](#summary).
+- The pages of each score are listed in `aggregates.json` (see [Prediction folder structure](prediction-folder-structure.md#aggregatesjson)). The same row limit as in [Pages](#pages) applies.
 
 
 ## Pages
@@ -367,4 +389,4 @@ reports/
 ## Open questions
 
 - **Rendering page-level samples** — the MuseScore utilities in LMX render one staff (or grandstaff) into one wide PNG. Page-level transcriptions need a page render, and a check that MuseScore keeps the `color` attributes of the notes that `musicdiff` marked in that case too.
-- **Metadata groups** — once grouping by page metadata exists (see [Rough edges](rough-edges.md#v2-features)), a table like [Summary](#summary) with one row per `clarity` or `notation_complexity` value fits between the Summary and Distributions sections.
+- **Metadata groups** — once grouping by other page metadata exists (see [Rough edges](rough-edges.md#v2-features)), a table like [Scores](#scores) with one row per `clarity` or `notation_complexity` value fits next to it.
